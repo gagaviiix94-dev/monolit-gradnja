@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="animacije.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: #161826; color: #e9e9ed; font-family: "Inter", system-ui, sans-serif; font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  a { color: #9184d9; text-underline-offset: 3px; }
+  a:hover { color: #b5abfc; }
+  :focus { outline: none; }
+  :focus-visible { outline: 2px solid #9184d9; outline-offset: 2px; }
+  ::selection { background: rgba(145,132,217,0.3); }
+  input, select, textarea, button { font: inherit; }
+  ::placeholder { color: rgba(233,233,237,0.35); }
+  input[type=range] { accent-color: #9184d9; }
+  @keyframes noctFade { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes noctRise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes noctWipe {
+    from { opacity: 0; clip-path: inset(0 0 100% 0); transform: scale(1.05); }
+    to { opacity: 1; clip-path: inset(0 0 0 0); transform: scale(1); }
+  }
+  @keyframes noctLine { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes noctDrift { from { transform: scale(1.02); } to { transform: scale(1.11); } }
+
+  /* Ulazna koreografija hero sekcije */
+  [data-heroin] [data-kickerline] { display: block; transform-origin: left center; animation: noctLine 1450ms cubic-bezier(.22,.61,.18,1) 760ms both; }
+
+  /* Kartice */
+  [data-lift] { transition: transform 620ms cubic-bezier(.2,.7,.3,1), box-shadow 620ms cubic-bezier(.2,.7,.3,1); will-change: transform; }
+  [data-lift]:hover { transform: translateY(-6px); }
+  [data-refimg] img { transition: transform 1500ms cubic-bezier(.2,.7,.3,1), filter 720ms ease; }
+  [data-lift]:hover [data-refimg] img, [data-refimg]:hover img { transform: scale(1.07); filter: saturate(0.9) contrast(1.05) brightness(0.95); }
+
+  /* Zaglavlje pri skrolovanju */
+  @keyframes noctPage { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  [data-pagein] { animation: noctPage 1350ms cubic-bezier(.22,.61,.18,1) both; }
+
+  header { transition: background 520ms ease, box-shadow 520ms ease, border-color 520ms ease; }
+  header[data-scrolled="true"] { background: rgba(19,21,33,0.94); box-shadow: 0 12px 34px -22px rgba(0,0,0,0.9); }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    [data-heroin] [data-kickerline], [data-pagein] { animation: none !important; }
+    [data-lift] { transition: none; }
+    [data-lift]:hover { transform: none; }
+  }
+
+  /* Mobilna adaptacija - jedino što inline stilovi ne mogu da izraze. */
+  @media (max-width: 860px) {
+    [style*="display: grid"] { grid-template-columns: 1fr !important; gap: 24px !important; }
+    [style*="repeat(4, 1fr)"], [style*="1.4fr 1fr 1fr 1fr"] { grid-template-columns: 1fr 1fr !important; gap: 24px 20px !important; }
+    [style*="max-width: 1240px"] { padding-left: 20px !important; padding-right: 20px !important; }
+    [style*="padding: 96px 32px 72px"] { padding-top: 44px !important; padding-bottom: 40px !important; }
+    [style*="padding: 88px 32px 0"] { padding-top: 52px !important; }
+    [style*="padding: 88px 32px 96px"] { padding-top: 52px !important; padding-bottom: 56px !important; }
+    [style*="padding: 72px 32px 96px"] { padding-top: 36px !important; padding-bottom: 56px !important; }
+    [style*="padding: 72px 32px"] { padding-top: 44px !important; padding-bottom: 44px !important; }
+    [style*="padding: 40px 32px"] { padding-top: 28px !important; padding-bottom: 28px !important; }
+    [style*="padding: 44px"] { padding: 26px !important; }
+    [style*="padding: 32px"] { padding: 22px !important; }
+    [style*="font-size: 62px"] { font-size: 34px !important; }
+    [style*="font-size: 48px"] { font-size: 29px !important; }
+    [style*="font-size: 44px"] { font-size: 30px !important; }
+    [style*="font-size: 40px"] { font-size: 30px !important; }
+    [style*="font-size: 36px"] { font-size: 25px !important; }
+    [style*="font-size: 34px"] { font-size: 24px !important; }
+    [style*="font-size: 32px"] { font-size: 23px !important; }
+    [style*="font-size: 24px"] { font-size: 20px !important; }
+    [style*="font-size: 17px"] { font-size: 15px !important; }
+    [style*="height: 420px"] { height: 230px !important; }
+    [style*="height: 520px"] { height: 280px !important; }
+    [style*="height: 240px"], [style*="height: 230px"] { height: 210px !important; }
+    header { position: sticky !important; top: 0; }
+    [style*="min-height: 68px"] { padding: 10px 20px 6px !important; min-height: 0 !important; gap: 8px 14px !important; }
+    html { scrollbar-width: none; -ms-overflow-style: none; }
+    html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display: none; }
+    [data-burger] { display: inline-flex !important; order: 2; }
+    [data-hcta] { display: none !important; }
+    header nav[data-open="true"] [data-navcta] { display: block !important; }
+    header nav[data-open="false"] { display: none !important; }
+    header nav[data-open="true"] {
+      order: 3; width: 100%; margin-left: 0 !important; flex-direction: column !important;
+      align-items: stretch !important; justify-content: flex-start !important; gap: 0 !important;
+      border-top: 1px solid rgba(233,233,237,0.1); margin-top: 6px; padding-top: 4px;
+    }
+    header nav[data-open="true"] button { text-align: left !important; padding: 13px 4px !important; font-size: 15px !important; border-radius: 0 !important; border-bottom: 1px solid rgba(233,233,237,0.06) !important; }
+    [style*="min-height: 68px"] > div:last-child { margin-left: auto; }
+    [style*="max-width: 15ch"], [style*="max-width: 16ch"], [style*="max-width: 18ch"],
+    [style*="max-width: 20ch"], [style*="max-width: 22ch"] { max-width: none !important; }
+    ul[style*="display: grid"] { gap: 8px !important; }
+    [style*="gap: 12px"][style*="flex-wrap: wrap"] { flex-wrap: nowrap !important; gap: 10px !important; }
+    [style*="gap: 12px"][style*="flex-wrap: wrap"] > button {
+      flex: 1 1 0 !important; min-width: 0 !important; text-align: center !important;
+      justify-content: center !important; padding: 13px 10px !important; font-size: 13px !important;
+    }
+
+    /* Upitnik: koraci Detalji i Kontakt moraju da stanu na ekran */
+    [data-fgrid] { grid-template-columns: 1fr 1fr !important; gap: 12px !important; }
+    [data-fgrid] label { gap: 5px !important; font-size: 12px !important; min-width: 0 !important; }
+    [data-fgrid] input, [data-fgrid] textarea { padding: 10px 11px !important; font-size: 14px !important; min-width: 0 !important; width: 100% !important; box-sizing: border-box !important; }
+    [data-fgrid] textarea { height: 78px !important; }
+    [data-fsum] { padding: 12px !important; font-size: 12px !important; line-height: 1.5 !important; }
+    [data-fnav] { margin-top: 18px !important; }
+    [data-fsteps] { margin-bottom: 18px !important; }
+    [data-conmap] { height: 200px !important; }
+    [data-congrid][data-congrid] { grid-template-columns: 1fr !important; }
+    [data-refleadline] { white-space: normal !important; font-size: 15px !important; max-width: 56ch !important; }
+    [data-fitline] { white-space: normal !important; font-size: 28px !important; }
+    [data-statgrid][data-statgrid] { grid-template-columns: 1fr 1fr !important; gap: 24px 20px !important; }
+    [data-tstgrid][data-tstgrid] { grid-template-columns: 1fr !important; }
+    [data-reffilters][data-reffilters] { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+    [data-refgrid][data-refgrid] { grid-template-columns: 1fr !important; gap: 30px !important; }
+    [data-refgrid] [data-refimg][data-refimg] { height: 200px !important; }
+    [data-refnav][data-refnav] { display: flex !important; }
+  }
+  .leaflet-bar a.leaflet-control-zoom-in, .leaflet-bar a.leaflet-control-zoom-out {
+    background: rgba(22,24,38,0.92); color: #e9e9ed; border-bottom-color: #3f424d;
+    font-family: "Inter", system-ui, sans-serif; font-weight: 500;
+  }
+  .leaflet-bar { border: 1px solid #3f424d; box-shadow: none; }
+  .leaflet-bar a:hover { background: #1c1e2e; color: #d2cefd; }
+  .leaflet-bar a:active { background: #9184d9; color: #161826; }
+
+  @media (max-width: 520px) {
+    [style*="repeat(4, 1fr)"] { grid-template-columns: 1fr 1fr !important; }
+    [style*="font-size: 62px"] { font-size: 29px !important; }
+  }
+</style>
+</helmet>
+
+<div style="min-height: 100vh; background: #161826; color: #e9e9ed; font-family: 'Inter', system-ui, sans-serif;">
+
+  <header style="position: sticky; top: 0; z-index: 50; background: rgba(22,24,38,0.88); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(233,233,237,0.1);">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 12px 32px; min-height: 68px; display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px;">
+      <button onClick="{{ goHome }}" style="display: flex; align-items: baseline; gap: 8px; flex: none; background: none; border: 0; padding: 0; cursor: pointer; color: #e9e9ed;">
+        <span style="font-weight: 600; font-size: 18px; letter-spacing: 0.14em;">MONOLIT</span>
+        <span style="font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(233,233,237,0.5);">gradnja</span>
+      </button>
+      <nav data-open="{{ menuOpenStr }}" style="display: flex; align-items: center; gap: 2px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; min-width: 0;">
+        <sc-for list="{{ nav }}" as="item" hint-placeholder-count="7">
+          <button onClick="{{ item.go }}" style="background: none; border: 0; cursor: pointer; padding: 8px 9px; font-size: 13px; font-weight: 500; letter-spacing: 0.01em; border-radius: 6px; white-space: nowrap; color: {{ item.color }};" style-hover="background: rgba(145,132,217,0.12); color: #d2cefd;">{{ item.label }}</button>
+        </sc-for>
+        <button data-navcta="" onClick="{{ goKontakt }}" style="display: none; background: transparent; border: 1px solid #9184d9; color: #d2cefd; border-radius: 8px; padding: 12px; font-size: 14px; font-weight: 500; cursor: pointer; margin-top: 12px;">{{ t.navCta }}</button>
+      </nav>
+      <div style="display: flex; align-items: center; gap: 10px; flex: none;">
+        <button data-burger="" onClick="{{ toggleMenu }}" aria-label="Meni" style="display: none; align-items: center; justify-content: center; width: 38px; height: 38px; background: transparent; border: 1px solid #3f424d; border-radius: 8px; color: #e9e9ed; cursor: pointer; font-size: 20px;">
+          <i class="{{ burgerIcon }}"></i>
+        </button>
+        <div style="display: flex; border: 1px solid #3f424d; border-radius: 6px; overflow: hidden;">
+          <button onClick="{{ setSr }}" style="background: {{ srBg }}; color: {{ srFg }}; border: 0; cursor: pointer; padding: 5px 9px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em;">SR</button>
+          <button onClick="{{ setEn }}" style="background: {{ enBg }}; color: {{ enFg }}; border: 0; cursor: pointer; padding: 5px 9px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em;">EN</button>
+        </div>
+        <button data-hcta="" onClick="{{ goKontakt }}" style="background: transparent; border: 1px solid #9184d9; color: #d2cefd; border-radius: 8px; padding: 9px 16px; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;" style-hover="background: rgba(145,132,217,0.14);">{{ t.navCta }}</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══ POČETNA ═══ -->
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+  <main data-pagein="">
+    <section style="max-width: 1240px; margin: 0 auto; padding: 96px 32px 72px; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: end;">
+      <div data-heroin="">
+        <div style="display: inline-flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #9184d9; margin-bottom: 28px;">
+          <span data-kickerline="" style="width: 24px; height: 1px; background: #9184d9;"></span>{{ t.heroKicker }}
+        </div>
+        <h1 style="font-size: 62px; font-weight: 500; line-height: 1.04; letter-spacing: -0.025em; margin: 0 0 24px; max-width: 15ch; text-wrap: pretty;">{{ t.heroTitle }}</h1>
+        <p style="font-size: 17px; line-height: 1.6; color: rgba(233,233,237,0.62); max-width: 46ch; margin: 0 0 36px; text-wrap: pretty;">{{ t.heroLead }}</p>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <button onClick="{{ goKontakt }}" style="background: transparent; border: 1px solid #9184d9; color: #d2cefd; border-radius: 8px; padding: 13px 24px; font-size: 14px; font-weight: 500; cursor: pointer;" style-hover="background: rgba(145,132,217,0.14);">{{ t.heroCta1 }}</button>
+          <button onClick="{{ goReference }}" style="background: transparent; border: 1px solid #3f424d; color: #e9e9ed; border-radius: 8px; padding: 13px 24px; font-size: 14px; font-weight: 500; cursor: pointer;" style-hover="border-color: #595d6c; background: rgba(233,233,237,0.04);">{{ t.heroCta2 }}</button>
+        </div>
+      </div>
+      <div data-heroimg="" style="height: 420px; border: 1px solid #3f424d; border-radius: 8px; background: #1c1e2b; overflow: hidden;">
+        <img src="https://images.unsplash.com/photo-1508450859948-4e04fabaa4ea?auto=format&amp;fit=crop&amp;w=1200&amp;h=840&amp;q=70" alt="Objekat u izgradnji" loading="eager" style="width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(0.78) contrast(1.05) brightness(0.84);">
+      </div>
+    </section>
+
+
+    <section style="border-top: 1px solid rgba(233,233,237,0.08); border-bottom: 1px solid rgba(233,233,237,0.08);">
+      <div data-reveal="" data-stagger="" data-statgrid="" style="max-width: 1240px; margin: 0 auto; padding: 40px 32px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px;">
+        <sc-for list="{{ stats }}" as="s" hint-placeholder-count="4">
+          <div>
+            <div data-count="" style="font-size: 40px; font-weight: 500; letter-spacing: -0.03em; line-height: 1;">{{ s.value }}</div>
+            <div style="font-size: 12px; color: rgba(233,233,237,0.5); margin-top: 8px; letter-spacing: 0.03em;">{{ s.label }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+
+    <section data-reveal="" style="max-width: 1240px; margin: 0 auto; padding: 88px 32px 0;">
+      <h6 style="font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(233,233,237,0.45); margin: 0 0 14px; font-weight: 500;">{{ t.svcKicker }}</h6>
+      <h2 data-fitline="" style="font-size: min(36px, 4.4vw); font-weight: 500; letter-spacing: -0.02em; margin: 0 0 8px; white-space: nowrap;">{{ t.svcTitle }}</h2>
+      <p data-refleadline="" style="color: rgba(233,233,237,0.55); font-size: min(16px, 2.3vw); margin: 0 0 40px; white-space: pre;">{{ t.svcLead }}</p>
+      <div data-stagger="" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+        <sc-for list="{{ services }}" as="sv" hint-placeholder-count="6">
+          <div data-lift="" style="background: #232532; border-radius: 8px; padding: 26px 24px 28px; box-shadow: 0 0 0 1px #3f424d; display: flex; flex-direction: column; gap: 12px;" style-hover="box-shadow: 0 0 0 1px #595d6c;">
+            <i class="{{ sv.icon }}" style="font-size: 26px; color: #9184d9;"></i>
+            <h3 style="font-size: 19px; font-weight: 500; margin: 0; letter-spacing: -0.01em;">{{ sv.title }}</h3>
+            <p style="margin: 0; font-size: 14px; line-height: 1.6; color: rgba(233,233,237,0.55); white-space: pre-line;">{{ sv.body }}</p>
+          </div>
+        </sc-for>
+      </div>
+      <button onClick="{{ goUsluge }}" style="margin-top: 26px; background: none; border: 0; color: #9184d9; cursor: pointer; padding: 6px 0; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px;" style-hover="color: #b5abfc;">{{ t.svcMore }} <i class="ph ph-arrow-right"></i></button>
+    </section>
+
+
+    <section id="reference" data-reveal="" style="max-width: 1240px; margin: 0 auto; padding: 88px 32px 0;">
+    <h6 style="font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(233,233,237,0.45); margin: 0 0 14px; font-weight: 500;">{{ t.refKicker }}</h6>
+    <h2 style="font-size: 36px; font-weight: 500; letter-spacing: -0.02em; margin: 0 0 14px;">{{ t.refPageTitle }}</h2>
+    
+    <p data-refleadline="" style="color: rgba(233,233,237,0.55); margin: 0 0 32px; max-width: 66ch; white-space: pre-line;">{{ t.refLead }}</p><div data-reffilters="" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 32px;">
+      <sc-for list="{{ filters }}" as="f" hint-placeholder-count="4">
+        <button onClick="{{ f.pick }}" style="cursor: pointer; border-radius: 999px; padding: 8px 16px; font-size: 13px; font-weight: 500; background: {{ f.bg }}; border: 1px solid {{ f.border }}; color: {{ f.color }};">{{ f.label }}</button>
+      </sc-for>
+    </div>
+    <div data-reftrack="" data-swipe="" data-mg-skip="" style="overflow: hidden;">
+    <div style="display: flex; width: {{ rTrackW }}; transform: {{ rShift }}; transition: {{ rTrans }};">
+      <sc-for list="{{ rLoop }}" as="pg" hint-placeholder-count="1">
+      <div style="flex: 0 0 {{ rSlotW }}; box-sizing: border-box; padding-right: {{ rPad }};">
+    <div data-refgrid="" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+      <sc-for list="{{ pg.items }}" as="p" hint-placeholder-count="6">
+        <div data-lift="">
+          <div data-refimg="" style="height: 230px; border-radius: 8px; border: 1px solid #3f424d; background: #1c1e2b; overflow: hidden;">
+            <img src="{{ p.img }}" alt="{{ p.name }}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(0.78) contrast(1.05) brightness(0.84);">
+          </div>
+          <div style="margin-top: 14px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #9184d9;">{{ p.catLabel }}</div>
+          <div style="margin-top: 6px; font-size: 17px; font-weight: 500;">{{ p.name }}</div>
+          <div style="margin-top: 4px; font-size: 13px; color: rgba(233,233,237,0.5);">{{ p.meta }}</div>
+          <div style="margin-top: 8px; font-size: 13px; color: rgba(233,233,237,0.62); line-height: 1.55;">{{ p.body }}</div>
+        </div>
+      </sc-for>
+    </div>
+      </div>
+      </sc-for>
+    </div>
+    </div>
+    <div data-refnav="" style="display: none; gap: 8px; margin-top: 18px; justify-content: flex-end;">
+      <button onClick="{{ rPrev }}" data-swipe-prev="" aria-label="Prethodne reference" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: transparent; border: 1px solid #3f424d; border-radius: 8px; color: #e9e9ed; cursor: pointer; font-size: 17px;" style-hover="border-color: #9184d9; color: #d2cefd;"><i class="ph ph-arrow-left"></i></button>
+      <button onClick="{{ rNext }}" data-swipe-next="" aria-label="Sledeće reference" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: transparent; border: 1px solid #3f424d; border-radius: 8px; color: #e9e9ed; cursor: pointer; font-size: 17px;" style-hover="border-color: #9184d9; color: #d2cefd;"><i class="ph ph-arrow-right"></i></button>
+    </div>
+
+    </section>
+
+    <section data-reveal="" style="margin-top: 96px; background: #262a60; background-image: radial-gradient(900px 340px at 22% 0%, #353b80 0%, transparent 70%);">
+      <div style="max-width: 1240px; margin: 0 auto; padding: 72px 32px; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 56px; align-items: center;">
+        <div>
+          <h2 data-fitline="" style="font-size: min(34px, 2.7vw); font-weight: 500; letter-spacing: -0.02em; margin: 0 0 14px; white-space: nowrap;">{{ t.bandTitle }}</h2>
+          <p data-refleadline="" style="margin: 0; color: rgba(233,233,237,0.72); font-size: min(16px, 1.5vw); white-space: pre;">{{ t.bandLead }}</p>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px 32px;">
+          <sc-for list="{{ bandPoints }}" as="b" hint-placeholder-count="4">
+            <div style="display: flex; gap: 12px; align-items: flex-start;">
+              <i class="ph ph-check" style="color: #d2cefd; font-size: 18px; margin-top: 2px;"></i>
+              <div>
+                <div style="font-weight: 500; font-size: 15px;">{{ b.title }}</div>
+                <div style="font-size: 13px; color: rgba(233,233,237,0.6); margin-top: 2px;">{{ b.body }}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section data-reveal="" style="max-width: 1240px; margin: 0 auto; padding: 88px 32px 0;">
+      <div style="display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 56px; align-items: start;">
+        <div>
+          <h6 style="font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(233,233,237,0.45); margin: 0 0 14px; font-weight: 500;">{{ t.procKicker }}</h6>
+          <h2 style="font-size: 36px; font-weight: 500; letter-spacing: -0.02em; margin: 0 0 12px;">{{ t.procTitle }}</h2>
+          <p style="color: rgba(233,233,237,0.55); margin: 0 0 22px; white-space: pre-line;">{{ t.procLead }}</p>
+          <button onClick="{{ goProces }}" style="background: none; border: 0; color: #9184d9; cursor: pointer; padding: 0; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px;">{{ t.procMore }} <i class="ph ph-arrow-right"></i></button>
+        </div>
+        <div style="display: flex; flex-direction: column;">
+          <sc-for list="{{ process }}" as="pr" hint-placeholder-count="5">
+            <div style="display: grid; grid-template-columns: 52px 1fr; gap: 18px; padding: 18px 0; border-bottom: 1px solid rgba(233,233,237,0.08); align-items: center;">
+              <div style="font-size: 13px; font-weight: 500; color: #9184d9; letter-spacing: 0.06em;">{{ pr.num }}</div>
+              <div style="font-size: 17px; font-weight: 500;">{{ pr.title }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+
+
+    <sc-if value="{{ showCalc }}" hint-placeholder-val="{{ true }}">
+    <section data-reveal="" style="max-width: 1240px; margin: 0 auto; padding: 88px 32px 0;">
+      <h6 style="font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(233,233,237,0.45); margin: 0 0 14px; font-weight: 500;">{{ t.calcKicker }}</h6>
+      <h2 style="font-size: 36px; font-weight: 500; letter-spacing: -0.02em; margin: 0 0 8px;">{{ t.calcTitle }}</h2>
+      <p data-refleadline="" style="color: rgba(233,233,237,0.55); font-size: min(16px, 1.45vw); margin: 0 0 32px; white-space: nowrap;">{{ t.calcLead }}</p>
+      <div style="display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 16px; align-items: stretch;">
+        <div style="background: #232532; box-shadow: 0 0 0 1px #3f424d; border-radius: 8px; padding: 28px; display: flex; flex-direction: column; gap: 26px;">
+          <div>
+            <div style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(233,233,237,0.5); margin-bottom: 12px;">{{ t.calcType }}</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+              <sc-for list="{{ calcTypes }}" as="ct" hint-placeholder-count="4">
+                <button onClick="{{ ct.pick }}" style="cursor: pointer; border-radius: 8px; padding: 9px 15px; font-size: 13px; font-weight: 500; background: {{ ct.bg }}; border: 1px solid {{ ct.border }}; color: {{ ct.color }};">{{ ct.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px;">
+              <span style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(233,233,237,0.5);">{{ t.calcArea }}</span>
+              <label style="display: flex; align-items: center; gap: 8px;">
+                <input type="text" inputmode="numeric" value="{{ areaText }}" onChange="{{ setAreaText }}" onBlur="{{ commitArea }}" aria-label="{{ t.calcArea }}" style="width: 78px; background: #1c1e2b; border: 1px solid #3f424d; border-radius: 8px; padding: 6px 10px; color: #e9e9ed; font-size: 15px; font-weight: 500; font-family: inherit; text-align: right; outline: none;" style-focus="border-color: #9184d9;">
+                <span style="font-size: 14px; color: rgba(233,233,237,0.6);">m²</span>
+              </label>
+            </div>
+            <input type="range" min="40" max="6000" step="20" value="{{ calcArea }}" onChange="{{ setArea }}" style="width: 100%;">
+          </div>
+          <div>
+            <div style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(233,233,237,0.5); margin-bottom: 12px;">{{ t.calcFinish }}</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+              <sc-for list="{{ calcFinishes }}" as="cf" hint-placeholder-count="3">
+                <button onClick="{{ cf.pick }}" style="cursor: pointer; border-radius: 8px; padding: 9px 15px; font-size: 13px; font-weight: 500; background: {{ cf.bg }}; border: 1px solid {{ cf.border }}; color: {{ cf.color }};">{{ cf.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+        <div style="background: #1c1e2b; box-shadow: 0 0 0 1px #423a6a; border-radius: 8px; padding: 28px; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(233,233,237,0.5);">{{ t.calcResult }}</div>
+            <div style="font-size: 34px; font-weight: 500; letter-spacing: -0.02em; margin-top: 14px; line-height: 1.15; color: #d2cefd;">{{ calcRange }}</div>
+            <div style="font-size: 13px; color: rgba(233,233,237,0.5); margin-top: 10px;">{{ calcPerM2 }}</div>
+          </div>
+          <div>
+            <p style="font-size: 12px; color: rgba(233,233,237,0.45); line-height: 1.5; margin: 22px 0 16px;">{{ t.calcNote }}</p>
+            <button onClick="{{ goKontakt }}" style="width: 100%; background: transparent; border: 1px solid #9184d9; color: #d2cefd; border-radius: 8px; padding: 12px; font-size: 14px; font-weight: 500; cursor: pointer;" style-hover="background: rgba(145,132,217,0.14);">{{ t.calcCta }}</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    </sc-if>
+
+    <section data-reveal="" style="max-width: 1240px; margin: 0 auto; padding: 88px 32px 0;">
+      <h6 style="font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(233,233,237,0.45); margin: 0 0 14px; font-weight: 500;">{{ t.tstKicker }}</h6>
+      <h2 style="font-size: 36px; font-weight: 500; letter-spacing: -0.02em; margin: 0 0 32px;">{{ t.tstTitle }}</h2>
+      <div data-swipe="" style="overflow: hidden;">
+        <div style="display: flex; width: {{ tTrackW }}; transform: {{ tShift }}; transition: {{ tTrans }};">
+          <sc-for list="{{ tLoop }}" as="pg" hint-placeholder-count="6">
+            <div style="flex: 0 0 {{ tSlotW }}; box-sizing: border-box; padding-right: 16px;">
+              <div data-tstgrid="" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+                <sc-for list="{{ pg.items }}" as="q" hint-placeholder-count="6">
+                  <figure data-lift="" style="background: #232532; box-shadow: 0 0 0 1px #3f424d; border-radius: 8px; padding: 26px; margin: 0; display: flex; flex-direction: column; gap: 18px;">
+                    <span style="width: 26px; height: 2px; background: #9184d9;"></span>
+                    <blockquote style="margin: 0; font-size: 15px; line-height: 1.65; color: rgba(233,233,237,0.78);">{{ q.text }}</blockquote>
+                    <figcaption style="font-size: 13px; color: rgba(233,233,237,0.5); margin-top: auto;">
+                      <span style="color: #e9e9ed; font-weight: 500;">{{ q.name }}</span> - {{ q.role }}
+                    </figcaption>
+                  </figure>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px; margin-top: 18px; justify-content: flex-end;">
+        <button onClick="{{ tPrev }}" data-swipe-prev="" aria-label="Prethodni utisak" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: transparent; border: 1px solid #3f424d; border-radius: 8px; color: #e9e9ed; cursor: pointer; font-size: 17px;" style-hover="border-color: #9184d9; color: #d2cefd;"><i class="ph ph-arrow-left"></i></button>
+        <button onClick="{{ tNext }}" data-swipe-next="" aria-label="Sledeći utisak" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: transparent; border: 1px solid #3f424d; border-radius: 8px; color: #e9e9ed; cursor: pointer; font-size: 17px;" style-hover="border-color: #9184d9; color: #d2cefd;"><i class="ph ph-arrow-right"></i></button>
+      </div>
+    </section>
+
+    <section id="saradnja" data-reveal="" style="max-width: 1240px; margin: 0 auto; padding: 88px 32px 72px;">
+    <h6 style="font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(233,233,237,0.45); margin: 0 0 14px; font-weight: 500;">{{ t.conKicker }}</h6>
+    <h2 style="font-size: 36px; font-weight: 500; letter-spacing: -0.02em; margin: 0 0 12px; max-width: 20ch;">{{ t.conTitle }}</h2>
+    <p style="color: rgba(233,233,237,0.55); max-width: 54ch; margin: 0 0 40px; white-space: pre-line;">{{ t.conLead }}</p>
+
+    <div style="max-width: 780px;">
+      <div style="background: #232532; box-shadow: 0 0 0 1px #3f424d; border-radius: 8px; padding: 32px;">
+        <sc-if value="{{ formSent }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 40px 0;">
+            <i class="ph ph-check-circle" style="font-size: 40px; color: #9184d9;"></i>
+            <div style="font-size: 22px; font-weight: 500;">{{ t.formDoneTitle }}</div>
+            <div style="color: rgba(233,233,237,0.6); max-width: 42ch;">{{ t.formDoneBody }}</div>
+            <button onClick="{{ resetForm }}" style="margin-top: 8px; background: transparent; border: 1px solid #3f424d; color: #e9e9ed; border-radius: 8px; padding: 10px 18px; font-size: 13px; cursor: pointer;">{{ t.formAgain }}</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ formOpen }}" hint-placeholder-val="{{ true }}">
+          <div>
+            <div data-fsteps="" style="display: flex; gap: 6px; margin-bottom: 26px;">
+              <sc-for list="{{ steps }}" as="st" hint-placeholder-count="3">
+                <div style="flex: 1;">
+                  <div style="height: 2px; border-radius: 2px; background: {{ st.bar }};"></div>
+                  <div style="font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; margin-top: 9px; color: {{ st.color }};">{{ st.label }}</div>
+                </div>
+              </sc-for>
+            </div>
+
+            <sc-if value="{{ step1 }}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div>
+                  <div style="font-size: 13px; color: rgba(233,233,237,0.6); margin-bottom: 10px;">{{ t.f1Type }}</div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                    <sc-for list="{{ formTypes }}" as="ft" hint-placeholder-count="4">
+                      <button onClick="{{ ft.pick }}" style="cursor: pointer; border-radius: 8px; padding: 10px 16px; font-size: 13px; font-weight: 500; background: {{ ft.bg }}; border: 1px solid {{ ft.border }}; color: {{ ft.color }};">{{ ft.label }}</button>
+                    </sc-for>
+                  </div>
+                </div>
+                <div>
+                  <div style="font-size: 13px; color: rgba(233,233,237,0.6); margin-bottom: 10px;">{{ t.f1Stage }}</div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                    <sc-for list="{{ formStages }}" as="fs" hint-placeholder-count="3">
+                      <button onClick="{{ fs.pick }}" style="cursor: pointer; border-radius: 8px; padding: 10px 16px; font-size: 13px; font-weight: 500; background: {{ fs.bg }}; border: 1px solid {{ fs.border }}; color: {{ fs.color }};">{{ fs.label }}</button>
+                    </sc-for>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ step2 }}" hint-placeholder-val="{{ false }}">
+              <div data-fgrid="" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <label style="display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: rgba(233,233,237,0.6);">{{ t.f2Loc }}
+                  <input value="{{ fLocation }}" onChange="{{ setLocation }}" placeholder="Novi Sad" style="background: #161826; border: 1px solid #3f424d; border-radius: 8px; padding: 11px 13px; color: #e9e9ed; font-size: 14px;">
+                </label>
+                <label style="display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: rgba(233,233,237,0.6);">{{ t.f2Area }}
+                  <input value="{{ fArea }}" onChange="{{ setFArea }}" placeholder="450" style="background: #161826; border: 1px solid #3f424d; border-radius: 8px; padding: 11px 13px; color: #e9e9ed; font-size: 14px;">
+                </label>
+                <label style="display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: rgba(233,233,237,0.6); grid-column: span 2;">{{ t.f2Start }}
+                  <input value="{{ fStart }}" onChange="{{ setStart }}" placeholder="{{ t.f2StartPh }}" style="background: #161826; border: 1px solid #3f424d; border-radius: 8px; padding: 11px 13px; color: #e9e9ed; font-size: 14px;">
+                </label>
+                <label style="display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: rgba(233,233,237,0.6); grid-column: span 2;">{{ t.f2Desc }}
+                  <textarea value="{{ fDesc }}" onChange="{{ setDesc }}" rows="4" placeholder="{{ t.f2DescPh }}" style="background: #161826; border: 1px solid #3f424d; border-radius: 8px; padding: 11px 13px; color: #e9e9ed; font-size: 14px; resize: vertical; font-family: inherit;"></textarea>
+                </label>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ step3 }}" hint-placeholder-val="{{ false }}">
+              <div data-fgrid="" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <label style="display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: rgba(233,233,237,0.6);">{{ t.f3Name }}
+                  <input value="{{ fName }}" onChange="{{ setName }}" style="background: #161826; border: 1px solid #3f424d; border-radius: 8px; padding: 11px 13px; color: #e9e9ed; font-size: 14px;">
+                </label>
+                <label style="display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: rgba(233,233,237,0.6);">{{ t.f3Phone }}
+                  <input value="{{ fPhone }}" onChange="{{ setPhone }}" placeholder="+381 6x xxx xxxx" style="background: #161826; border: 1px solid #3f424d; border-radius: 8px; padding: 11px 13px; color: #e9e9ed; font-size: 14px;">
+                </label>
+                <label style="display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: rgba(233,233,237,0.6); grid-column: span 2;">{{ t.f3Mail }}
+                  <input value="{{ fMail }}" onChange="{{ setMail }}" placeholder="ime@firma.rs" style="background: #161826; border: 1px solid #3f424d; border-radius: 8px; padding: 11px 13px; color: #e9e9ed; font-size: 14px;">
+                </label>
+                <div data-fsum="" style="grid-column: span 2; background: #1c1e2b; border-radius: 8px; padding: 16px; font-size: 13px; color: rgba(233,233,237,0.6); line-height: 1.6;">
+                  <span style="color: rgba(233,233,237,0.45); text-transform: uppercase; letter-spacing: 0.1em; font-size: 10px;">{{ t.f3Summary }}</span><br>{{ formSummary }}
+                </div>
+              </div>
+            </sc-if>
+
+            <div data-fnav="" style="display: flex; justify-content: space-between; gap: 12px; margin-top: 28px;">
+              <button onClick="{{ prevStep }}" style="background: transparent; border: 1px solid #3f424d; color: {{ backColor }}; border-radius: 8px; padding: 11px 20px; font-size: 14px; cursor: pointer;">{{ t.formBack }}</button>
+              <button onClick="{{ nextStep }}" style="background: transparent; border: 1px solid #9184d9; color: #d2cefd; border-radius: 8px; padding: 11px 24px; font-size: 14px; font-weight: 500; cursor: pointer;" style-hover="background: rgba(145,132,217,0.14);">{{ nextLabel }}</button>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+    </section>
+
+    <section id="kontakt" data-reveal="" style="max-width: 1240px; margin: 0 auto; padding: 0 32px 96px;">
+    <h6 style="font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(233,233,237,0.45); margin: 0 0 14px; font-weight: 500;">{{ t.conMapKicker }}</h6>
+    <h2 style="font-size: 36px; font-weight: 500; letter-spacing: -0.02em; margin: 0 0 32px; max-width: 20ch;">{{ t.conMapTitle }}</h2>
+    <div data-congrid="" style="display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 24px; align-items: stretch;">
+      <div style="background: #232532; box-shadow: 0 0 0 1px #3f424d; border-radius: 8px; padding: 26px; display: flex; flex-direction: column; gap: 18px;">
+        <sc-for list="{{ contactRows }}" as="cr" hint-placeholder-count="4">
+          <div style="display: flex; gap: 13px; align-items: flex-start;">
+            <i class="{{ cr.icon }}" style="font-size: 19px; color: #9184d9; margin-top: 2px;"></i>
+            <div>
+              <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(233,233,237,0.42);">{{ cr.label }}</div>
+              <div style="font-size: 15px; margin-top: 3px;">{{ cr.value }}</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div data-conmap="" style="border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 1px #3f424d; height: 340px;">
+        <div ref="{{ mapRef }}" style="width: 100%; height: 100%; background: #1c1e2e;"></div>
+      </div>
+    </div>
+    </section>
+  </main>
+  </sc-if>
+
+
+
+
+
+
+
+  <!-- ═══ O NAMA ═══ -->
+  <sc-if value="{{ isONama }}" hint-placeholder-val="{{ false }}">
+  <dc-import data-pagein="" name="O nama" lang="{{ lang }}" t="{{ t }}" about-paras="{{ aboutParas }}" certs="{{ certs }}" hint-size="100%,900px"></dc-import>
+  </sc-if>
+
+  <!-- ═══ USLUGE ═══ -->
+  <sc-if value="{{ isUsluge }}" hint-placeholder-val="{{ false }}">
+  <main data-pagein="">
+  <dc-import name="Usluge" lang="{{ lang }}" t="{{ t }}" services="{{ services }}" hint-size="100%,900px"></dc-import>
+  </main>
+  </sc-if>
+
+  <!-- ═══ PROCES ═══ -->
+  <sc-if value="{{ isProces }}" hint-placeholder-val="{{ false }}">
+  <main data-pagein="">
+  <dc-import name="Proces" lang="{{ lang }}" t="{{ t }}" process="{{ process }}" hint-size="100%,900px"></dc-import>
+  </main>
+  </sc-if>
+
+  <!-- ═══ TIM ═══ -->
+  <sc-if value="{{ isTim }}" hint-placeholder-val="{{ false }}">
+  <main data-pagein="">
+  <dc-import name="Tim" lang="{{ lang }}" t="{{ t }}" team="{{ team }}" hint-size="100%,760px"></dc-import>
+  </main>
+  </sc-if>
+
+  <!-- ═══ KARIJERA ═══ -->
+  <sc-if value="{{ isKarijera }}" hint-placeholder-val="{{ false }}">
+  <main data-pagein="" style="padding-bottom: 96px;">
+  <dc-import name="Karijera" lang="{{ lang }}" t="{{ t }}" jobs="{{ jobs }}" job-perks="{{ jobPerks }}" hint-size="100%,620px"></dc-import>
+  </main>
+  </sc-if>
+
+<footer style="border-top: 1px solid rgba(233,233,237,0.1); margin-top: 0;">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 48px 32px 40px; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px;">
+      <div>
+        <a href="index.html" onClick="{{ goPocetna }}" style="display: inline-flex; align-items: baseline; gap: 8px; margin-bottom: 14px; text-decoration: none; color: #e9e9ed;">
+          <span style="font-weight: 600; font-size: 17px; letter-spacing: 0.14em;">MONOLIT</span>
+          <span style="font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(233,233,237,0.5);">gradnja</span>
+        </a>
+        <p style="font-size: 13px; color: rgba(233,233,237,0.5); max-width: 34ch; line-height: 1.6; margin: 0;">{{ t.footBlurb }}</p>
+      </div>
+      <div>
+        <div style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(233,233,237,0.4); margin-bottom: 14px;">{{ t.footNav }}</div>
+        <div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start;">
+          <sc-for list="{{ nav }}" as="item" hint-placeholder-count="7">
+            <button onClick="{{ item.go }}" style="background: none; border: 0; padding: 0; cursor: pointer; color: rgba(233,233,237,0.62); font-size: 13px;" style-hover="color: #d2cefd;">{{ item.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div>
+        <div style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(233,233,237,0.4); margin-bottom: 14px;">{{ t.footContact }}</div>
+        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: rgba(233,233,237,0.62);">
+          <span>Kralja Aleksandra 12/2</span>
+          <span>{{ footCity }}</span>
+          <a href="tel:+38121482055" style="color: rgba(233,233,237,0.62); text-decoration: none;">+381 21 482 0550</a>
+          <a href="mailto:office@monolit-gradnja.rs" style="color: #9184d9; text-decoration: none;">office@monolit-gradnja.rs</a>
+        </div>
+      </div>
+      <div>
+        <div style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(233,233,237,0.4); margin-bottom: 14px;">{{ t.footLegal }}</div>
+        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: rgba(233,233,237,0.62);">
+          <span>PIB 104882301</span>
+          <span>MB 20315744</span>
+          <span>{{ t.footLicense }}</span>
+        </div>
+      </div>
+    </div>
+    <div style="max-width: 1240px; margin: 0 auto; padding: 0 32px 36px; font-size: 12px; color: rgba(233,233,237,0.35);">© 2026 Monolit Gradnja d.o.o. {{ t.footRights }}</div>
+  </footer>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;defaultLang&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;sr&quot;,&quot;en&quot;],&quot;default&quot;:&quot;sr&quot;,&quot;tsType&quot;:&quot;'sr' | 'en'&quot;,&quot;section&quot;:&quot;Sadržaj&quot;},&quot;showPriceCalculator&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Sadržaj&quot;}}">
+const A = "#9184d9", A_D = "#d2cefd", BORD = "#3f424d";
+
+const COPY = {
+  sr: {
+    navCta: "Zatražite ponudu",
+    heroKicker: "Novi Sad · od 1998.",
+    heroTitle: "Gradimo da traje. Bez izgovora i bez odlaganja.",
+    heroLead: "Izvođač radova na stambenim, poslovnim i industrijskim objektima. Radimo sa proverenim ekipama, koristimo sopstvenu mehanizaciju, a fiksni rokovi su upisani u ugovor.",
+    heroCta1: "Zatražite ponudu", heroCta2: "Pogledajte reference",
+    svcKicker: "Usluge", svcTitle: "Sve što radimo - radimo sa svojim ljudima",
+    svcPageTitle: "Kompletna izvedba, od iskopa do primopredaje",
+    svcLead: "Radimo kao glavni izvođač ili kao izvođač pojedinačnih faza.\nPodizvođače koristimo samo za instalacije - od osnivanja firme radimo sa istim ekipama.",
+    svcMore: "Sve usluge",
+    refKicker: "Reference", refTitle: "Poslednji završeni objekti",
+    refPageTitle: "240 objekata i nijedan sudski spor",
+    refLead: "Izbor iz portfolija. \nZa svaki objekat možemo dati kontakt investitora i izaći na teren sa Vama.",
+    refAll: "Sve reference",
+    bandTitle: "Zašto investitori ostaju sa nama?",
+    bandLead: "Nismo najjeftiniji na papiru. \nNajjeftiniji smo kada se saberu izmene, kašnjenja i naknadni radovi.",
+    calcKicker: "Kalkulator", calcTitle: "Okvirna cena u dva klika",
+    calcLead: "Gruba procena po ključu, na osnovu prosečnih cena izvedenih objekata u 2025/2026.",
+    calcType: "Tip objekta", calcArea: "Površina", calcFinish: "Nivo obrade",
+    calcResult: "Procena investicije", calcCta: "Tražim tačnu ponudu",
+    calcNote: "Iznos je informativan i ne obavezuje nijednu stranu. Tačnu cenu dajemo posle izlaska na teren i predmera.",
+    procKicker: "Proces", procTitle: "Pet koraka, bez iznenađenja",
+    procPageTitle: "Kako izgleda posao sa nama",
+    procLead: "Imamo isti postupak i za stan od 60 m² i za halu od 9.000 m². \nRazlika je samo u obimu posla i vremenskom roku potrebnom za završetak radova.",
+    procMore: "Ceo proces", procTime: "Trajanje",
+    aboutKicker: "O nama", aboutTitle: "Firma koju vode ljudi sa gradilišta",
+    certKicker: "Sertifikati", certTitle: "Licence i sertifikati",
+    certLead: "Sve dozvole za rad na objektima do najviše kategorije, uz redovne nadzorne provere.",
+    teamKicker: "Tim", teamTitle: "Ljudi koje ćete zvati",
+    teamLead: "Kod nas ne postoji „Javiće Vam se kolega“. Svaki investitor dobija broj rukovodioca gradilišta prvog dana.",
+    tstKicker: "Iskustva", tstTitle: "Šta kažu investitori",
+    jobKicker: "Karijera", jobTitle: "Tražimo majstore, ne CV-jeve",
+    jobLead: "Plata na vreme, svakog 5. u mesecu, prijava na puno radno vreme. Zovite i dođite na gradilište da vidite kako radimo.",
+    jobApply: "Prijavite se", jobOfferTitle: "Šta nudimo",
+    conKicker: "Saradnja", conTitle: "Recite šta gradite",
+    conMapKicker: "Kontakt", conMapTitle: "Gde se nalazimo",
+    conLead: "Popunite upit u tri koraka ili nas jednostavno pozovite.\nOdgovaramo u roku od jednog radnog dana.",
+    f1Type: "Tip projekta", f1Stage: "U kojoj ste fazi?",
+    f2Loc: "Lokacija", f2Area: "Površina (m²)", f2Start: "Željeni početak radova",
+    f2StartPh: "npr. proleće 2027.", f2Desc: "Kratak opis posla",
+    f2DescPh: "Šta treba uraditi, da li postoji projekat, posebni zahtevi…",
+    f3Name: "Ime i prezime", f3Phone: "Telefon", f3Mail: "E-mail", f3Summary: "Sažetak upita",
+    formBack: "Nazad", formNext: "Dalje", formSend: "Pošaljite upit",
+    formDoneTitle: "Upit je poslat.", formDoneBody: "Javljamo se telefonom u toku istog radnog dana. Ako je hitno, zovite +381 21 482 0550.",
+    formAgain: "Novi upit",
+    footBlurb: "Monolit gradnja d.o.o. - izvođač radova na visokogradnji, industrijskim objektima, krovovima i fasadama.",
+    footNav: "Sajt", footContact: "Kontakt", footLegal: "Podaci o firmi",
+    footLicense: "Licenca P131G1 · I132G1", footRights: "Sva prava zadržana.",
+    ctaTitle: "Imate projekat? Izlazimo na teren u roku od 48 sati.",
+    ctaLead: "Besplatan izlazak, snimanje stanja i predmer. Bez obaveze i bez naplate izlaska.",
+    ctaBtn: "Zakažite izlazak"
+  },
+  en: {
+    navCta: "Request a quote",
+    heroKicker: "Novi Sad · since 1998",
+    heroTitle: "We build to last. No excuses, no delays.",
+    heroLead: "Contractor for residential, commercial and industrial buildings. We work with proven crews, we use our own machinery, and fixed deadlines are written into the contract.",
+    heroCta1: "Request a quote", heroCta2: "See our projects",
+    svcKicker: "Services", svcTitle: "Everything we do - we do with our own people",
+    svcPageTitle: "Full delivery, from excavation to handover",
+    svcLead: "We work as main contractor or as contractor for individual phases.\nWe use subcontractors only for building services - we have worked with the same crews since the company was founded.",
+    svcMore: "All services",
+    refKicker: "Projects", refTitle: "Most recently completed buildings",
+    refPageTitle: "240 buildings, not one lawsuit",
+    refLead: "A selection from our portfolio. \nFor every building we can give you the client's contact and visit the site with you.",
+    refAll: "All projects",
+    bandTitle: "Why do clients stay with us?",
+    bandLead: "We are not the cheapest on paper. \nWe are the cheapest once changes, delays and additional works are added up.",
+    calcKicker: "Calculator", calcTitle: "Ballpark cost in two clicks",
+    calcLead: "A rough turnkey estimate based on average prices of the buildings we completed in 2025/2026.",
+    calcType: "Building type", calcArea: "Floor area", calcFinish: "Finish level",
+    calcResult: "Estimated investment", calcCta: "Get an exact quote",
+    calcNote: "The figure is indicative and binds neither party. We give an exact price after a site visit and a bill of quantities.",
+    procKicker: "Process", procTitle: "Five steps, no surprises",
+    procPageTitle: "How working with us looks",
+    procLead: "We follow the same procedure for a 60 m² flat and a 9,000 m² hall. \nOnly the scope of work and the time needed to finish the works differ.",
+    procMore: "Full process", procTime: "Duration",
+    aboutKicker: "About", aboutTitle: "A company run by people from the site",
+    certKicker: "Certificates", certTitle: "Licences and certificates",
+    certLead: "All permits for work on buildings up to the highest category, with regular surveillance audits.",
+    teamKicker: "Team", teamTitle: "The people you will call",
+    teamLead: "There is no \"a colleague will get back to you\" here. Every client gets the site manager's number on day one.",
+    tstKicker: "Testimonials", tstTitle: "What clients say",
+    jobKicker: "Careers", jobTitle: "We're looking for tradesmen, not CVs",
+    jobLead: "Wages on time, on the 5th of every month, a full-time contract. Call us and come to the site to see how we work.",
+    jobApply: "Apply", jobOfferTitle: "What we offer",
+    conKicker: "Cooperation", conTitle: "Tell us what you're building",
+    conMapKicker: "Contact", conMapTitle: "How to you find us",
+    conLead: "Fill in the enquiry in three steps or simply call us.\nWe reply within one working day.",
+    f1Type: "Project type", f1Stage: "What stage are you at?",
+    f2Loc: "Location", f2Area: "Floor area (m²)", f2Start: "Preferred start",
+    f2StartPh: "e.g. spring 2027", f2Desc: "Short description",
+    f2DescPh: "What needs doing, is there a design, special requirements…",
+    f3Name: "Full name", f3Phone: "Phone", f3Mail: "E-mail", f3Summary: "Enquiry summary",
+    formBack: "Back", formNext: "Next", formSend: "Send enquiry",
+    formDoneTitle: "Enquiry sent.", formDoneBody: "We call you back within the same working day. If it's urgent, call +381 21 482 0550.",
+    formAgain: "New enquiry",
+    footBlurb: "Monolit Gradnja d.o.o. - contractor for structural works, industrial buildings, roofs and façades.",
+    footNav: "Site", footContact: "Contact", footLegal: "Company details",
+    footLicense: "Licence P131G1 · I132G1", footRights: "All rights reserved.",
+    ctaTitle: "Got a project? We're on site within 48 hours.",
+    ctaLead: "Free site visit, survey of the existing condition and bill of quantities. No obligation and no call-out charge.",
+    ctaBtn: "Book a site visit"
+  }
+};
+
+const NAV = [
+  ["pocetna", "Početna", "Home"], ["o-nama", "O nama", "About"],
+  ["usluge", "Usluge", "Services"], ["proces", "Proces", "Process"],
+  ["tim", "Tim", "Team"], ["karijera", "Karijera", "Careers"],
+  ["kontakt", "Kontakt", "Contact"]
+];
+
+const STATS = [
+  ["1998.", "godina osnivanja", "founded"],
+  ["240+", "završenih objekata", "completed buildings"],
+  ["380.000 m²", "izgrađene površine", "of floor area built"],
+  ["165", "stalno zaposlenih", "permanent employees"]
+];
+
+const SERVICES = [
+  { icon: "ph ph-buildings", sr: ["Visokogradnja i stambeni objekti", "Stambene zgrade, kuće i kompleksi po sistemu ključ u ruke - od iskopavanja i temelja \ndo primopredaje sa upotrebnom dozvolom.",
+      ["Armirano-betonske konstrukcije", "Zidanje i pregradni zidovi", "Estrih, izolacija, zanatski radovi", "Zajedničke prostorije i uređenje parcele"]],
+    en: ["Structural & residential works", "Apartment buildings, houses and complexes on a turnkey basis - from excavation and foundations to handover with occupancy permit.",
+      ["Reinforced concrete structures", "Masonry and partitions", "Screed, insulation, finishing trades", "Common areas and site landscaping"]] },
+  { icon: "ph ph-factory", sr: ["Industrijski i poslovni objekti", "Proizvodne i logističke hale, poslovne zgrade i servisni objekti. Montažni i klasični sistemi, \nsa temeljima i podnim pločama.",
+      ["Montažne AB i čelične hale", "Industrijski podovi sa kvarcnom obradom", "Poslovni prostori i uprave", "Platoi, saobraćajnice i ograde"]],
+    en: ["Industrial & commercial buildings", "Production and logistics halls, office buildings and service facilities. Precast and cast-in-place systems, including foundations and floor slabs.",
+      ["Precast concrete and steel halls", "Quartz-hardened industrial floors", "Offices and administration areas", "Yards, access roads and fencing"]] },
+  { icon: "ph ph-house-line", sr: ["Krovovi i krovne konstrukcije", "Nove krovne konstrukcije, zamena dotrajalih i kompletna sanacija ravnih krovova sa garancijom na vodonepropusnost.",
+      ["Drvene i čelične konstrukcije", "Pokrivanje crepom, limom, panelima", "Ravni krovovi i hidroizolacija", "Limarija, oluci i opšivke"]],
+    en: ["Roofs and roof structures", "New roof structures, replacement of worn ones and full flat-roof refurbishment with a watertightness guarantee.",
+      ["Timber and steel structures", "Tile, sheet metal and panel roofing", "Flat roofs and waterproofing", "Sheet metal work, gutters and flashings"]] },
+  { icon: "ph ph-grid-nine", sr: ["Fasade i termoizolacija", "Termoizolacione, ventilisane i staklene fasade. \nRadimo i energetske sanacije postojećih zgrada uz merljivu uštedu.",
+      ["ETICS demit fasade", "Ventilisane fasade sa potkonstrukcijom", "Sanacija i farbanje postojećih fasada", "Fasadna stolarija i solbanci"]],
+    en: ["Façades and thermal insulation", "Thermal, ventilated and glazed façades. We also deliver energy retrofits of existing buildings with measurable savings.",
+      ["ETICS render systems", "Ventilated façades with substructure", "Repair and repainting of existing façades", "Façade joinery and window sills"]] },
+  { icon: "ph ph-hammer", sr: ["Rekonstrukcije i sanacije", "Ojačanja konstrukcije, nadziđivanja i adaptacije objekata u funkciji, uz rad u etapama i minimalno ometanje korisnika.",
+      ["Ojačanje temelja i stubova", "Nadziđivanje i dogradnja", "Sanacija vlage i prslina", "Radovi u objektima u funkciji"]],
+    en: ["Reconstruction and repairs", "Structural strengthening, vertical extensions and refurbishment of buildings in use, phased to minimise disruption.",
+      ["Foundation and column strengthening", "Vertical extensions and add-ons", "Damp and crack remediation", "Works in occupied buildings"]] }
+];
+
+const PROJECTS = [
+  ["stambeno", "Rezidencija Petrovaradin", "42 stana · Novi Sad · 2024.", "42 apartments · Novi Sad · 2024",
+    "Stambena zgrada Po+P+5 sa podzemnom garažom, izvedena kao glavni izvođač 14 meseci od temelja do useljenja.",
+    "A five-storey building with underground garage, delivered as main contractor in 14 months from foundations to move-in.", "[ foto: fasada zgrade - 800×600 ]", "Petrovaradin Residence"],
+  ["stambeno", "Zgrada Liman IV", "68 stanova · Novi Sad · 2023.", "68 apartments · Novi Sad · 2023",
+    "Dve lamele sa zajedničkim podrumom, monolitna AB konstrukcija i ventilisana fasada.",
+    "Two blocks over a shared basement, cast-in-place RC frame and ventilated façade.", "[ foto: objekat sa ulice - 800×600 ]", "Liman IV Building"],
+  ["poslovno", "Poslovna zgrada Bulevar 84", "4.200 m² · Novi Sad · 2022.", "4,200 m² · Novi Sad · 2022",
+    "Poslovni prostor sa staklenom fasadom i garažom, radovi izvedeni u okruženju u punoj funkciji.",
+    "Offices with a glazed façade and garage, built in a fully operational surrounding block.", "[ foto: ulaz u zgradu - 800×600 ]", "Bulevar 84 Office Building"],
+  ["poslovno", "Poslovni centar Sajmište", "6.800 m² · Novi Sad · 2024.", "6,800 m² · Novi Sad · 2024",
+    "Kancelarijski objekat sa dva nivoa garaže, izveden po sistemu ključ u ruke sa opremanjem prostora.",
+    "Office building with two garage levels, delivered turnkey including fit-out.", "[ foto: poslovni centar - 800×600 ]", "Sajmište Business Centre"],
+  ["poslovno", "Tržni objekat Rumenačka", "2.900 m² · Novi Sad · 2021.", "2,900 m² · Novi Sad · 2021",
+    "Trgovinski objekat sa parkingom, od temelja do tehničkog prijema u 9 meseci.",
+    "Retail unit with car park, from foundations to handover in nine months.", "[ foto: tržni objekat - 800×600 ]", "Rumenačka Retail Building"],
+  ["poslovno", "Poslovni objekat Novosadski put", "3.400 m² · Beograd · 2023.", "3,400 m² · Belgrade · 2023",
+    "Kancelarije i izložbeni prostor na montažnoj konstrukciji, predati investitoru u roku od 11 meseci.",
+    "Offices and a showroom on a precast frame, handed over to the client in 11 months.", "[ foto: poslovni objekat - 800×600 ]", "Novosadski put Office Building"],
+  ["poslovno", "Poslovna zgrada Futoška", "2.100 m² · Novi Sad · 2022.", "2,100 m² · Novi Sad · 2022",
+    "Kancelarijska zgrada sa staklenom fasadom i sistemom hlađenja, predata sa upotrebnom dozvolom.",
+    "An office building with a glazed façade and cooling system, handed over with the occupancy permit.", "[ foto: staklena fasada - 800×600 ]", "Futoška Office Building"],
+  ["poslovno", "Servisni centar Sentandrejski put", "1.800 m² · Novi Sad · 2020.", "1,800 m² · Novi Sad · 2020",
+    "Servis sa salonom i skladištem delova, sa armiranobetonskom pločom nosivosti za teretna vozila.",
+    "A service centre with a showroom and parts store, on a slab rated for heavy vehicles.", "[ foto: servisni centar - 800×600 ]", "Sentandrejski put Service Centre"],
+  ["industrija", "Logistički centar Sever", "hala 9.800 m² · Inđija · 2023.", "9,800 m² hall · Inđija · 2023",
+    "Montažna AB hala sa industrijskim podom nosivosti 5 t/m² i platoom za kamione.",
+    "Precast concrete hall with a 5 t/m² industrial floor and truck yard.", "[ foto: hala spolja - 800×600 ]", "Sever Logistics Centre"],
+  ["industrija", "Proizvodna hala Temerin", "5.400 m² · Temerin · 2021.", "5,400 m² · Temerin · 2021",
+    "Čelična konstrukcija sa panelnim omotačem, predata investitoru 3 nedelje pre ugovorenog roka.",
+    "Steel frame with sandwich panel envelope, handed over three weeks ahead of schedule.", "[ foto: konstrukcija hale - 800×600 ]", "Temerin Production Hall"],
+  ["industrija", "Skladište Novi Sad Jug", "4.100 m² · Novi Sad · 2020.", "4,100 m² · Novi Sad · 2020",
+    "Skladišna hala sa rashladnim komorama i rampama, građena uz rad postojećeg pogona.",
+    "Warehouse with cold rooms and loading ramps, built alongside an operating plant.", "[ foto: skladišna hala - 800×600 ]", "Novi Sad Jug Warehouse"],
+  ["industrija", "Proizvodni pogon Bačka Palanka", "6.200 m² · Bačka Palanka · 2024.", "6,200 m² · Bačka Palanka · 2024",
+    "Proizvodni pogon sa upravnom zgradom i platoom, građen u dve faze uz rad postojeće linije.",
+    "Production plant with an administration building and yard, built in two phases alongside an operating line.", "[ foto: pogon spolja - 800×600 ]", "Bačka Palanka Production Plant"],
+  ["industrija", "Hladnjača Žabalj", "4.500 m² · Žabalj · 2023.", "4,500 m² · Žabalj · 2023",
+    "Hladnjača sa panelnim komorama i mašinskom salom, građena uz ispunjenje sanitarnih uslova za izvoz.",
+    "A cold store with panel chambers and a plant room, built to meet sanitary requirements for export.", "[ foto: hladnjača - 800×600 ]", "Žabalj Cold Store"],
+  ["industrija", "Distributivni centar Inđija", "11.000 m² · Inđija · 2025.", "11,000 m² · Inđija · 2025",
+    "Distributivni centar sa 24 utovarna mesta i kancelarijskim aneksom, završen mesec dana pre roka.",
+    "A distribution centre with 24 loading bays and an office annexe, finished a month ahead of schedule.", "[ foto: utovarna rampa - 800×600 ]", "Inđija Distribution Centre"],
+  ["krov-fasada", "Energetska sanacija Blok 21", "11.000 m² fasade · Beograd · 2024.", "11,000 m² façade · Belgrade · 2024",
+    "ETICS fasada na četiri lamele u naseljenom objektu, sa merenom uštedom energije od 38%.",
+    "ETICS façade on four occupied blocks, with a measured 38% energy saving.", "[ foto: skela na fasadi - 800×600 ]", "Blok 21 Energy Retrofit"],
+  ["krov-fasada", "Krov sportske hale Detelinara", "3.100 m² · Novi Sad · 2022.", "3,100 m² · Novi Sad · 2022",
+    "Zamena kompletne krovne konstrukcije i pokrivača tokom letnje pauze, za 46 dana.",
+    "Complete roof structure and covering replaced during the summer break, in 46 days.", "[ foto: krov iz vazduha - 800×600 ]", "Detelinara Sports Hall Roof"],
+  ["krov-fasada", "Fasada hotela Centar", "4.600 m² fasade · Novi Sad · 2023.", "4,600 m² façade · Novi Sad · 2023",
+    "Ventilisana fasada sa kamenim oblogama, montirana bez zatvaranja hotela za goste.",
+    "Ventilated façade with stone cladding, installed without closing the hotel to guests.", "[ foto: fasada hotela - 800×600 ]", "Hotel Centar Façade"],
+    ["krov-fasada", "Ravni krov Bulevar Evrope", "5.800 m² · Novi Sad · 2021.", "5,800 m² · Novi Sad · 2021",
+    "Kompletna sanacija ravnog krova sa novom hidro i termoizolacijom, uz garanciju na vodonepropusnost od 10 godina.",
+    "Full flat-roof refurbishment with new waterproofing and insulation, with a 10-year watertightness guarantee.", "[ foto: ravni krov - 800×600 ]", "Bulevar Evrope Flat Roof"],
+  ["krov-fasada", "Ventilisana fasada Zmaj Jovina", "1.900 m² · Novi Sad · 2022.", "1,900 m² · Novi Sad · 2022",
+    "Ventilisana fasada na objektu u zaštićenoj zoni, izvedena uz saglasnost zavoda za zaštitu spomenika.",
+    "A ventilated façade on a building in a protected zone, carried out with the heritage institute's approval.", "[ foto: ventilisana fasada - 800×600 ]", "Zmaj Jovina Ventilated Façade"],
+  ["krov-fasada", "Krov proizvodne hale Kać", "7.400 m² · Kać · 2024.", "7,400 m² · Kać · 2024",
+    "Zamena krovnog pokrivača i svetlarnika bez prekida proizvodnje, radovi izvođeni u smenama.",
+    "Roof covering and skylights replaced without stopping production, with works run in shifts.", "[ foto: krov hale - 800×600 ]", "Kać Production Hall Roof"],
+  ["stambeno", "Stambena zgrada Telep", "34 stana · Novi Sad · 2022.", "34 apartments · Novi Sad · 2022",
+    "Zgrada P+4 sa lokalima u prizemlju, izvedena po sistemu ključ u ruke sa uređenjem parternih površina.",
+    "A four-storey building with retail units on the ground floor, delivered turnkey including landscaping.", "[ foto: zgrada sa lokalima - 800×600 ]", "Telep Apartment Building"],
+  ["stambeno", "Stambena zgrada Novo Naselje", "56 stanova · Novi Sad · 2021.", "56 apartments · Novi Sad · 2021",
+    "Zgrada P+6 sa podzemnom garažom, izvedena od temelja do useljenja u roku od 19 meseci.",
+    "A six-storey building with an underground garage, delivered from foundations to occupancy in 19 months.", "[ foto: zgrada sa garažom - 800×600 ]", "Novo Naselje Apartment Building"],
+  ["stambeno", "Porodične vile Sremska Kamenica", "4 objekta · Sremska Kamenica · 2020.", "4 buildings · Sremska Kamenica · 2020",
+    "Četiri vile na kosom terenu, sa potpornim zidovima i uređenjem prilaza i dvorišta.",
+    "Four villas on sloping ground, including retaining walls and landscaping of the drives and yards.", "[ foto: vila sa dvorištem - 800×600 ]", "Sremska Kamenica Family Villas"],
+  ["stambeno", "Stambeni kompleks Grbavica", "96 stanova · Novi Sad · 2025.", "96 apartments · Novi Sad · 2025",
+    "Tri lamele sa uređenim dvorištem i podzemnom garažom, izvedene u dve faze bez pomeranja rokova.",
+    "Three blocks with landscaped courtyard and underground garage, built in two phases without slipping deadlines.", "[ foto: kompleks iz dvorišta - 800×600 ]", "Grbavica Residential Complex"]
+];
+
+const U = (id, w, h) => "https://images.unsplash.com/photo-" + id + "?auto=format&fit=crop&w=" + w + "&h=" + h + "&q=70";
+const PROJECT_IMGS = [
+  "1565008447742-97f6f38c985c", "1599995903128-531fc7fb694b", "1599707254554-027aeb4deacd",
+  "1429497419816-9ca5cfb4571a", "1535732759880-bbd5c7265e3f", "1641980923573-52ab5800e6ef",
+  "1485083269755-a7b559a4fe5e", "1591955506264-3f5a6834570a"
+];
+const TEAM_IMGS = [
+  "1560250097-0b93528c311a", "1544717305-2782549b5136", "1718209881007-c0ecdfc00f9d",
+  "1607746882042-944635dfe10e", "1648474484044-bb82df2f5a1f", "1676989880361-091e12efc056"
+];
+
+const CATS = { "stambeno": ["Stambeni objekti", "Residential"], "poslovno": ["Poslovni objekti", "Commercial"], "industrija": ["Industrijski objekti", "Industrial"], "krov-fasada": ["Krovovi i fasade", "Roofs & façades"] };
+
+const PROCESS = [
+  ["01", "Upit i izlazak na teren", "Enquiry and site visit",
+   "Javite se telefonom ili preko forme. U roku od 48 sati izlazimo na lokaciju, snimamo stanje i slikamo sve što je bitno. Izlazak se ne naplaćuje.",
+   "Call us or use the form. Within 48 hours we visit the site, survey the existing condition and photograph everything relevant. The visit is free.",
+   "1–2 dana", "1–2 days"],
+  ["02", "Predmer i ponuda", "Bill of quantities and quote",
+   "Radimo detaljan predmer i predračun po pozicijama - bez stavke „razni radovi“. Ponuda važi 30 dana i cene su fiksne za ugovoreni obim.",
+   "We produce a detailed itemised bill of quantities - no \"miscellaneous works\" line. The quote holds for 30 days and prices are fixed for the agreed scope.",
+   "3–10 dana", "3–10 days"],
+  ["03", "Ugovor i dinamika", "Contract and schedule",
+   "Ugovor sadrži dinamički plan po fazama, način plaćanja po overenim situacijama i penale za kašnjenje - naše, ne vaše.",
+   "The contract includes a phased schedule, payment against certified valuations, and late-delivery penalties - ours, not yours.",
+   "3–5 dana", "3–5 days"],
+  ["04", "Izvođenje i nadzor", "Construction and supervision",
+   "Rukovodilac gradilišta je dostupan svakog radnog dana. Nedeljni izveštaj sa fotografijama i overenom građevinskom knjigom stiže vam na mejl.",
+   "The site manager is available every working day. A weekly report with photos and the certified site log arrives in your inbox.",
+   "po projektu", "per project"],
+  ["05", "Primopredaja i garancija", "Handover and warranty",
+   "Zajednički obilazak, zapisnik o primopredaji i otklanjanje nedostataka u roku od 15 dana. Garancija 10 godina na konstrukciju, 5 na hidroizolaciju.",
+   "Joint walkthrough, handover record and snag clearance within 15 days. Ten-year structural warranty, five years on waterproofing.",
+   "15 dana", "15 days"]
+];
+
+const TEAM = [
+  ["Miloš Radaković", "Osnivač i direktor", "Founder & managing director", "Diplomirani građevinski inženjer, 31 godina na gradilištu. Potpisuje svaku ponudu.", "Civil engineer, 31 years on site. Signs off every quote.", "[ foto: portret - 600×800 ]"],
+  ["Jelena Simić", "Tehnički direktor", "Technical director", "Vodi pripremu, predmere i tehničku dokumentaciju. Odgovorni projektant.", "Runs work preparation, bills of quantities and technical documentation.", "[ foto: portret - 600×800 ]"],
+  ["Vladimir Đukić", "Rukovodilac gradilišta", "Site manager", "Odgovorni izvođač radova. Vaš prvi broj u imeniku tokom celog posla.", "Responsible works contractor. Your first contact for the whole job.", "[ foto: portret - 600×800 ]"],
+  ["Ana Petrović", "Šef nabavke", "Head of procurement", "Ugovara materijal i drži cene fiksnim uprkos tržištu.", "Contracts materials and keeps prices fixed despite the market.", "[ foto: portret - 600×800 ]"],
+  ["Dragan Kovač", "Kontrola kvaliteta", "Quality control", "Kontroliše svaku fazu pre zatvaranja. Bez njegovog potpisa se ne ide dalje.", "Checks every phase before it is closed. Nothing proceeds without his signature.", "[ foto: portret - 600×800 ]"],
+  ["Nikola Erdeljan", "Šef mehanizacije", "Fleet manager", "Održava 24 mašine u sopstvenom voznom parku.", "Maintains 24 machines in our own fleet.", "[ foto: portret - 600×800 ]"]
+];
+
+const CERTS = [
+  ["ISO 9001:2015", "Sistem menadžmenta kvalitetom", "Quality management system"],
+  ["ISO 14001:2015", "Upravljanje zaštitom životne sredine", "Environmental management"],
+  ["ISO 45001:2018", "Bezbednost i zdravlje na radu", "Occupational health and safety"],
+  ["Licenca P131G1", "Građevinski objekti do najviše kategorije", "Buildings up to the highest category", "Licence P131G1"],
+  ["Licenca I132G1", "Izvođenje građevinskih konstrukcija", "Execution of structural works", "Licence I132G1"],
+  ["Osiguranje 500.000 €", "Polisa od profesionalne odgovornosti", "Professional indemnity policy", "Insurance €500,000"]
+];
+
+const TESTIMONIALS = [
+  ["Rok su probili za tri nedelje - u našu korist. Prvi put da to pišem u preporuci.", "They beat the deadline by three weeks - in our favour. First time I've written that in a reference.", "Dejan Marković", "investitor, Logistički centar Sever", "client, Sever Logistics Centre"],
+  ["Nedeljni izveštaj sa slikama je jedina stvar koja mi je trebala. Znao sam gde je novac svakog petka.", "The weekly photo report was all I needed. Every Friday I knew where the money was.", "Ivana Todorović", "predsednik SVN, Blok 21", "residents' association chair, Block 21"],
+  ["Radili su u hali koja nije stajala nijedan dan. To niko drugi nije hteo ni da razmatra.", "They worked in a hall that never stopped for a day. Nobody else would even consider it.", "Goran Lazić", "direktor proizvodnje, Temerin", "production director, Temerin"]
+];
+
+const JOBS = [
+  ["Zidar", "Bricklayer", "Novi Sad · puno radno vreme · odmah", "Novi Sad · full-time · immediate start"],
+  ["Armirač", "Steel fixer", "Novi Sad i okolina · puno radno vreme", "Novi Sad area · full-time"],
+  ["Rukovodilac gradilišta", "Site manager", "Novi Sad · licenca 410 ili 411", "Novi Sad · licence 410 or 411"],
+  ["Inženjer pripreme", "Work preparation engineer", "Kancelarija Novi Sad · puno radno vreme", "Novi Sad office · full-time"]
+];
+
+const PERKS = [
+  ["Plata svakog 5. u mesecu, bez izuzetka", "Wages on the 5th, every month, no exceptions"],
+  ["Prijava na puno radno vreme od prvog dana", "Full-time contract from day one"],
+  ["Topli obrok, prevoz i oprema o trošku firme", "Meals, transport and gear covered by the company"],
+  ["Obuka i plaćeno polaganje za licence", "Training and paid licence exams"]
+];
+
+const BAND = [
+  ["Fiksna cena", "Ugovorena cena se ne menja \nbez Vašeg potpisa.", "Fixed price", "The agreed price does not change without your signature."],
+  ["Sopstvene ekipe", "165 zaposlenih i 24 mašine - \nne čekamo na druge.", "Own crews", "165 employees and 24 machines - we don't wait on anyone."],
+  ["Penali na naš rok", "Kašnjenje plaćamo mi \ni to je naznačeno u ugovoru.", "Penalties on us", "If we're late, we pay - it's in the contract."],
+  ["Garancija 10 godina", "Na konstrukciju. \n I još pet na hidroizolaciju.", "10-year warranty", "On the structure. Five years on waterproofing."]
+];
+
+const CALC_TYPES = [
+  ["stambeno", "Stambeni objekat", "Residential building", 780],
+  ["poslovno", "Poslovni objekat", "Commercial building", 910],
+  ["industrija", "Hala / industrija", "Hall / industrial", 560],
+  ["adaptacija", "Adaptacija", "Refurbishment", 430]
+];
+const CALC_FINISH = [
+  ["osnovni", "Do sivog stanja", "Shell & core", 0.62],
+  ["standard", "Standardna obrada", "Standard finish", 1],
+  ["premium", "Premium obrada", "Premium finish", 1.34]
+];
+const FORM_TYPES = [
+  ["stambeno", "Stambeni objekat", "Residential"], ["poslovno", "Poslovni objekat", "Commercial"],
+  ["industrija", "Hala / industrija", "Industrial"], ["krov-fasada", "Krov ili fasada", "Roof or façade"]
+];
+const TESTIMONIALS_MORE = [
+  ["Tri ponude su bile niže. Njihova je bila jedina sa predmerom u kojem sam razumeo svaku stavku.", "Three bids came in lower. Theirs was the only one with a bill of quantities I could actually read.", "Marko Vujić", "Investitor, poslovna zgrada", "Client, office building"],
+  ["Fasadu su radili preko zime i nisu tražili ni dan produženja roka.", "They did the facade over winter and never asked for a single day of extension.", "Snežana Božić", "Predsednik stambene zajednice", "Building association president"],
+  ["Kada je propao dobavljač betona, rešili su to bez mog telefona. Saznao sam iz izveštaja.", "When the concrete supplier failed, they fixed it without calling me. I read about it in the report.", "Petar Ilić", "Direktor, prehrambena industrija", "Director, food industry"],
+  ["Radili smo dve faze sa njima i cena po m² se nije promenila između ugovora.", "We did two phases with them and the price per m² did not change between contracts.", "Aleksandra Nikolić", "Developer", "Developer"],
+  ["Gradilište je bilo urednije od naše kancelarije. To govori o svemu ostalom.", "The site was tidier than our office. That tells you everything else.", "Bojan Stanković", "Vlasnik, logistički centar", "Owner, logistics centre"],
+  ["Predali su objekat sa svom dokumentacijom spremnom za upotrebnu dozvolu. Bez trke po institucijama.", "They handed over the building with all paperwork ready for the occupancy permit. No running around.", "Milica Todorović", "Investitor, stambeni objekat", "Client, residential building"],
+  ["Predmer im se poklopio sa konačnim računom do 1,4%. Nikada to nisam video.", "Their bill of quantities matched the final invoice to within 1.4%. I had never seen that.", "Zoran Milovanović", "Investitor, tržni centar", "Client, retail centre"],
+  ["Krov od 4.200 m² zamenili su bez prekida proizvodnje ispod. Dogovor je ispunjen do slova.", "They replaced a 4,200 m² roof without stopping production below. The agreement held to the letter.", "Tanja Vasiljević", "Direktor proizvodnje", "Production director"],
+  ["Zvao sam rukovodioca gradilišta u subotu u osam. Odgovorio je i rešio.", "I called the site manager at eight on a Saturday. He answered and sorted it.", "Đorđe Popović", "Investitor, hotel", "Client, hotel"],
+  ["Jedini izvođač koji je pre potpisa insistirao na obilasku terena sa geomehaničarem.", "The only contractor who insisted on a site walk with a geotechnical engineer before signing.", "Vesna Marić", "Investitor, poslovni objekat", "Client, commercial building"],
+  ["Radove su podelili u faze tako da smo se uselili šest meseci ranije nego što je plan predviđao.", "They phased the works so we moved in six months earlier than the plan allowed.", "Slobodan Jovanović", "Vlasnik, proizvodna hala", "Owner, production hall"],
+  ["Njihov predračun je bio treći po ceni, ali jedini bez naknadnih aneksa.", "Their quote was third on price, but the only one with no later addenda.", "Katarina Đorđević", "Finansijski direktor", "Finance director"],
+  ["Reklamaciju na hidroizolaciju rešili su za dva dana, četiri godine posle predaje.", "They fixed a waterproofing claim in two days, four years after handover.", "Nemanja Ristić", "Upravnik zgrade", "Building manager"],
+  ["Nijedan komšija se nije žalio na gradilište. U centru grada to je podvig.", "Not one neighbour complained about the site. In the city centre that is an achievement.", "Jasmina Lukić", "Investitor, stambena zgrada", "Client, residential block"],
+  ["Sve podizvođače su plaćali na vreme, pa nam nijedna ekipa nije stala.", "They paid every subcontractor on time, so no crew ever stopped.", "Vladan Simonović", "Nadzorni organ", "Supervising engineer"],
+  ["Tražio sam izmenu instalacija u trećoj nedelji. Dobio sam novu cenu za 24 sata.", "I asked for a change to the services in week three. I had a new price within 24 hours.", "Milena Aleksić", "Investitor, klinika", "Client, clinic"],
+  ["Sopstvena mehanizacija znači da se ne čeka. Iskop je počeo dan posle uvođenja u posao.", "Their own machinery means no waiting. Excavation started the day after handover of the site.", "Ranko Petrović", "Investitor, skladište", "Client, warehouse"],
+  ["Posle dve godine i dva objekta, još nismo imali sastanak koji je počeo lošom vešću.", "After two years and two buildings, we have not had a meeting that opened with bad news.", "Sanja Krstić", "Direktor razvoja", "Development director"]
+];
+
+const FORM_STAGES = [
+  ["ideja", "Tek razmišljam", "Just exploring"], ["projekat", "Imam projekat", "Design is ready"], ["hitno", "Treba mi odmah", "Need it now"]
+];
+
+class Component extends DCLogic {
+  state = {
+    lang: this.props.defaultLang === "en" ? "en" : "sr",
+    page: "pocetna", menuOpen: false,
+    filter: "stambeno",
+    calcType: "stambeno", calcArea: 600, areaRaw: null, calcFinish: "standard",
+    step: 1, sent: false,
+    tIdx: 0, tAnim: true,
+    rIdx: 0, rAnim: true,
+    fType: "stambeno", fStage: "projekat",
+    fLocation: "", fArea: "", fStart: "", fDesc: "", fName: "", fPhone: "", fMail: ""
+  };
+
+  onHash = () => {
+    const id = (location.hash || "").replace("#", "");
+    if (!id) return;
+    const jump = () => {
+      const el = document.getElementById(id);
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: "instant" });
+    };
+    this.setState({ page: "pocetna", menuOpen: false });
+    requestAnimationFrame(() => requestAnimationFrame(jump));
+    setTimeout(jump, 300);
+    setTimeout(jump, 900);
+  };
+
+  onLinkClick = (e) => {
+    const a = e.target.closest && e.target.closest("a[href]");
+    if (!a) return;
+    const href = a.getAttribute("href") || "";
+    const m = href.match(/^(?:[^#]*index\.html(?:\?[^#]*)?)?#(.+)$/);
+    if (!m) return;
+    const el = document.getElementById(m[1]);
+    e.preventDefault();
+    this.setState({ page: "pocetna", menuOpen: false });
+    const jump = () => {
+      const t = document.getElementById(m[1]);
+      if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 80, behavior: "instant" });
+    };
+    requestAnimationFrame(() => requestAnimationFrame(jump));
+    setTimeout(jump, 300);
+    setTimeout(jump, 900);
+  };
+
+  setLang = (l) => { try { sessionStorage.setItem("mg-lang", l); } catch (err) {} this.setState({ lang: l }); };
+
+  mapRef = React.createRef();
+
+  initMap = () => {
+    const el = (this.mapRef && this.mapRef.current) || document.querySelector("[data-conmap] > div");
+    if (!el) { clearTimeout(this._mapT); this._mapT = setTimeout(this.initMap, 200); return; }
+    if (this._map) {
+      if (this._map.getContainer() === el && el.isConnected && el.classList.contains("leaflet-container") && el.querySelector(".leaflet-tile-pane")) return;
+      try { this._map.remove(); } catch (err) {}
+      if (this._ro) this._ro.disconnect();
+      if (this._io) this._io.disconnect();
+      this._map = null;
+    }
+    if (!window.L) { this._mapT = setTimeout(this.initMap, 120); return; }
+    const map = window.L.map(el, { attributionControl: false, scrollWheelZoom: false, zoomControl: false }).setView([45.2544, 19.8455], 15);
+    window.L.control.zoom({ position: "topright" }).addTo(map);
+    window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
+    window.L.circleMarker([45.2544, 19.8455], { radius: 8, color: "#9184d9", weight: 3, fillColor: "#9184d9", fillOpacity: 0.5 }).addTo(map);
+    el.querySelectorAll(".leaflet-tile-pane").forEach((p) => { p.style.filter = "invert(0.92) hue-rotate(180deg) saturate(0.55) brightness(0.95)"; });
+    this._map = map;
+    const fix = () => { try { map.invalidateSize(); } catch (err) {} };
+    [80, 300, 800, 1600].forEach((ms) => setTimeout(fix, ms));
+    if (window.ResizeObserver) { this._ro = new ResizeObserver(fix); this._ro.observe(el); }
+    if (window.IntersectionObserver) {
+      this._io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) fix(); }, { threshold: 0 });
+      this._io.observe(el);
+    }
+    window.addEventListener("load", fix);
+  };
+
+  componentDidUpdate() {
+    this.initMap();
+    if (this._prevPage !== this.state.page || this._prevLang !== this.state.lang) {
+      this._prevPage = this.state.page;
+      this._prevLang = this.state.lang;
+      this.reveal();
+      clearTimeout(this._revealLate1); clearTimeout(this._revealLate2);
+      this._revealLate1 = setTimeout(() => this.reveal(), 260);
+      this._revealLate2 = setTimeout(() => this.reveal(), 800);
+    }
+  }
+
+  startMapWatch() {
+    clearInterval(this._mapPoll);
+    this._mapPoll = setInterval(this.initMap, 600);
+  }
+
+  componentDidMount() {
+    if (!location.hash) {
+      try {
+        const saved = sessionStorage.getItem("mg-page");
+        const known = ["o-nama", "usluge", "proces", "tim", "karijera", "kontakt"];
+        if (saved && known.indexOf(saved) !== -1) this.setState({ page: saved });
+      } catch (err) {}
+    }
+    this.reveal();
+    this.preloadRefImgs();
+    this.initMap();
+    this.startMapWatch();
+    this.onScroll = () => {
+      const h = document.querySelector("header");
+      if (h) h.setAttribute("data-scrolled", window.scrollY > 12 ? "true" : "false");
+    };
+    this.onScroll();
+    window.addEventListener("scroll", this.onScroll, { passive: true });
+    this.mq = window.matchMedia("(max-width: 860px)");
+    this.onMq = (e) => this.setState({ narrow: e.matches, tIdx: 0, rIdx: 0 });
+    this.setState({ narrow: this.mq.matches });
+    this.mq.addEventListener("change", this.onMq);
+    try {
+      const q = new URLSearchParams(location.search).get("lang");
+      const s = q === "en" || q === "sr" ? q : sessionStorage.getItem("mg-lang");
+      if (s === "en" || s === "sr") this.setState({ lang: s });
+    } catch (err) {}
+    document.addEventListener("click", this.onLinkClick);
+    window.addEventListener("hashchange", this.onHash);
+    const id = (location.hash || "").replace("#", "");
+    if (id) {
+      const jump = () => {
+        const el = document.getElementById(id);
+        if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: "instant" });
+      };
+      requestAnimationFrame(() => requestAnimationFrame(jump));
+      setTimeout(jump, 300);
+      setTimeout(jump, 900);
+    }
+  }
+
+  preloadRefImgs() {
+    // Slike svih filtera unapred, da prebacivanje kartica ne čeka mrežu.
+    setTimeout(() => {
+      try {
+        PROJECTS.forEach((_, k) => { new Image().src = U(PROJECT_IMGS[k % PROJECT_IMGS.length], 800, 600); });
+      } catch (err) {}
+    }, 1200);
+  }
+
+  refCardsIn(delay) {
+    clearTimeout(this._refCardT);
+    const tok = (this._refCardTok = (this._refCardTok || 0) + 1);
+    const run = () => {
+      if (tok !== this._refCardTok) return;
+      if (this.reduced && this.reduced()) return;
+      const grids = document.querySelectorAll("[data-refgrid]");
+      if (!grids.length) return;
+      const g = grids[this.state.rIdx % grids.length] || grids[0];
+      Array.from(g.children).forEach((c, i) => {
+        c.style.animation = "";
+        c.style.opacity = "";
+        c.getAnimations().forEach((an) => an.cancel());
+        c.animate(
+          [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
+          { duration: 1000, delay: i * 130, easing: "cubic-bezier(.22,.61,.18,1)", fill: "backwards" }
+        );
+      });
+    };
+    this._refCardT = setTimeout(() => {
+      requestAnimationFrame(() => requestAnimationFrame(run));
+    }, delay || 0);
+  }
+
+  watchRefCards() {
+    if (this._refCardsDone) return;
+    if (this._refIo) this._refIo.disconnect();
+    const track = document.querySelector("[data-reftrack]");
+    if (!track || !("IntersectionObserver" in window)) return;
+    const grids = document.querySelectorAll("[data-refgrid]");
+    const g = grids[this.state.rIdx % (grids.length || 1)] || grids[0];
+    if (!g || !g.children.length) return;
+    const r = track.getBoundingClientRect();
+    if (r.top > window.innerHeight * 0.9 && !this.reduced()) {
+      Array.from(g.children).forEach((c) => { c.style.opacity = "0"; });
+    }
+    this._refIo = new IntersectionObserver((es) => {
+      es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        this._refIo.disconnect();
+        this._refCardsDone = true;
+        this.refCardsIn(60);
+      });
+    }, { threshold: 0.12 });
+    this._refIo.observe(track);
+  }
+
+  slideRef(dir) {
+    if (this._rSliding) return;
+    const n = this._rPages || 1;
+    if (n < 2) return;
+    this._rSliding = true;
+    const release = () => { this._rSliding = false; };
+    if (dir > 0) {
+      this.setState((s) => ({ rIdx: s.rIdx + 1, rAnim: true }));
+      setTimeout(() => {
+        this.setState((s) => (s.rIdx >= n ? { rIdx: s.rIdx - n, rAnim: false } : {}));
+        setTimeout(() => { this.setState({ rAnim: true }); release(); }, 30);
+      }, 780);
+    } else if (this.state.rIdx === 0) {
+      this.setState({ rIdx: n, rAnim: false });
+      setTimeout(() => {
+        this.setState({ rIdx: n - 1, rAnim: true });
+        setTimeout(release, 780);
+      }, 30);
+    } else {
+      this.setState((s) => ({ rIdx: s.rIdx - 1, rAnim: true }));
+      setTimeout(release, 780);
+    }
+  }
+
+  slide(dir) {
+    if (this._sliding) return;
+    const n = Math.ceil(18 / (this.state.narrow ? 3 : 6));
+    this._sliding = true;
+    const release = () => { this._sliding = false; };
+    if (dir > 0) {
+      this.setState((s) => ({ tIdx: s.tIdx + 1, tAnim: true }));
+      setTimeout(() => {
+        this.setState((s) => (s.tIdx >= n ? { tIdx: s.tIdx - n, tAnim: false } : {}));
+        setTimeout(() => { this.setState({ tAnim: true }); release(); }, 30);
+      }, 780);
+    } else if (this.state.tIdx === 0) {
+      this.setState({ tIdx: n, tAnim: false });
+      setTimeout(() => {
+        this.setState({ tIdx: n - 1, tAnim: true });
+        setTimeout(release, 780);
+      }, 30);
+    } else {
+      this.setState((s) => ({ tIdx: s.tIdx - 1, tAnim: true }));
+      setTimeout(release, 780);
+    }
+  }
+  reduced() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  countUp(el) {
+    if (!el || el.dataset.counted || this.reduced()) return;
+    const raw = (el.textContent || "").trim();
+    const m = raw.match(/[\d.]*\d/);
+    if (!m) return;
+    const numStr = m[0];
+    const grouped = /\d\.\d{3}/.test(numStr);
+    const target = parseInt(numStr.replace(/\./g, ""), 10);
+    if (!isFinite(target) || target <= 0) return;
+    el.dataset.counted = "1";
+    const pre = raw.slice(0, m.index);
+    const post = raw.slice(m.index + numStr.length);
+    const fmt = (n) => (grouped ? n.toLocaleString("de-DE") : String(n));
+    const from = target > 1900 ? target - 60 : 0;
+    const t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / 2400);
+      const e = 1 - Math.pow(1 - k, 3);
+      el.textContent = pre + fmt(Math.round(from + (target - from) * e)) + post;
+      if (k < 1) requestAnimationFrame(step);
+      else el.textContent = raw;
+    };
+    requestAnimationFrame(step);
+  }
+
+  reveal() {
+    return; // otkrivanje pri skrolovanju vodi animacije.js
+    /* eslint-disable no-unreachable */
+    if (this._io) this._io.disconnect();
+    const els = Array.from(document.querySelectorAll("[data-reveal], main section, [data-pagein] section")).filter((el, k, all) => {
+      if (el.dataset.revealed) return false;
+      if (el.hasAttribute("data-reveal")) return true;
+      const up = el.parentElement && el.parentElement.closest("section");
+      return !up || !all.includes(up);
+    });
+    if (!els.length || !("IntersectionObserver" in window)) return;
+    this._io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          const el = e.target;
+          el.dataset.revealed = "1";
+          if (el.hasAttribute("data-stagger") && !this.reduced()) {
+            el.style.opacity = "";
+            Array.from(el.children).forEach((c, k) => {
+              c.style.animation = "noctRise 1450ms cubic-bezier(.22,.61,.18,1) " + (200 + Math.min(k * 210, 1260)) + "ms both";
+            });
+          } else {
+            el.style.animation = "noctFade 1350ms cubic-bezier(.22,.61,.18,1) 200ms both";
+          }
+          el.querySelectorAll("[data-count]").forEach((c) => setTimeout(() => this.countUp(c), 260));
+          this._io.unobserve(el);
+        }
+      });
+    }, { threshold: 0.05, rootMargin: "0px 0px -110px 0px" });
+    const pending = [];
+    els.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight * 0.95) {
+        el.dataset.revealed = "1";
+        el.querySelectorAll("[data-count]").forEach((c) => setTimeout(() => this.countUp(c), 420));
+        return; // već u vidnom polju - ne skrivaj
+      }
+      el.style.opacity = "0";
+      pending.push(el);
+      this._io.observe(el);
+    });
+    // sigurnosna mreža: ako observer nikada ne javi (npr. u režimu uređivanja), prikaži sve
+    clearTimeout(this._revealFallback);
+    this._revealFallback = setTimeout(() => {
+      pending.forEach((el) => { if (el.style.opacity === "0") el.style.opacity = ""; });
+    }, 1500);
+  }
+
+  // Zapamti stranu da je Refresh vrati; logo i "Početna" je uvek brišu.
+  savePage = (page) => {
+    try {
+      if (page && page !== "pocetna") sessionStorage.setItem("mg-page", page);
+      else sessionStorage.removeItem("mg-page");
+    } catch (err) {}
+  };
+
+  go = (page) => () => {
+    const same = this.state.page === page;
+    this.savePage(page);
+    this.setState({ page, menuOpen: false });
+    window.scrollTo({ top: 0, behavior: "instant" });
+    if (same && window.mgReplay) window.mgReplay();
+  };
+  goPocetna = (e) => { e.preventDefault(); this.savePage("pocetna"); this.setState({ page: "pocetna", menuOpen: false }); window.scrollTo({ top: 0, behavior: "instant" }); };
+  goSection = (id) => () => {
+    const jump = (behavior) => {
+      const el = document.getElementById(id);
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior });
+    };
+    if (this.state.page === "pocetna") { this.setState({ menuOpen: false }); requestAnimationFrame(() => jump("smooth")); }
+    else {
+      const hard = () => jump("instant");
+      this.setState({ page: "pocetna", menuOpen: false });
+      requestAnimationFrame(() => requestAnimationFrame(hard));
+      setTimeout(hard, 300);
+      setTimeout(hard, 900);
+    }
+  };
+  goContact = this.goSection("kontakt");
+  goSaradnja = this.goSection("saradnja");
+  goPocetnaBtn = () => {
+    const same = this.state.page === "pocetna";
+    this.savePage("pocetna");
+    this.setState({ page: "pocetna", menuOpen: false });
+    window.scrollTo({ top: 0, behavior: "instant" });
+    if (same && window.mgReplay) window.mgReplay();
+  };
+  L = (sr, en) => (this.state.lang === "en" ? en : sr);
+
+  pill(active) {
+    return active
+      ? { bg: "rgba(145,132,217,0.16)", border: A, color: A_D }
+      : { bg: "transparent", border: BORD, color: "rgba(233,233,237,0.72)" };
+  }
+
+  money(n) {
+    const r = Math.round(n / 1000) * 1000;
+    return (this.state.lang === "en" ? r.toLocaleString("en-US") : r.toLocaleString("de-DE")) + " €";
+  }
+
+  renderVals() {
+    const s = this.state, en = s.lang === "en", i = en ? 1 : 0;
+    const t = COPY[s.lang];
+
+    const nav = NAV.map(([id, sr, enl]) => ({
+      id, label: en ? enl : sr, go: id === "kontakt" ? this.goContact : this.go(id),
+      color: s.page === id ? "#e9e9ed" : "rgba(233,233,237,0.6)"
+    }));
+
+    const projects = PROJECTS.map((p, k) => ({
+      cat: p[0], catLabel: CATS[p[0]][i], name: en ? (p[7] || p[1]) : p[1], meta: en ? p[3] : p[2], body: en ? p[5] : p[4],
+      img: U(PROJECT_IMGS[k % PROJECT_IMGS.length], 800, 600)
+    }));
+    const visibleProjects = projects.filter((p) => p.cat === s.filter);
+    const rPer = s.narrow ? 2 : 6;
+    const rPages = [];
+    for (let k = 0; k < visibleProjects.length; k += rPer) rPages.push({ key: "rp" + k, items: visibleProjects.slice(k, k + rPer) });
+    if (!rPages.length) rPages.push({ key: "rp0", items: [] });
+    this._rPages = rPages.length;
+    const rLoop = rPages.length > 1 ? rPages.concat(rPages.map((p, k) => ({ key: "rd" + k, items: p.items }))) : rPages;
+    const rIdx = s.rIdx || 0;
+
+    const filterDefs = Object.keys(CATS).map((k) => [k, CATS[k][i]]);
+    const filters = filterDefs.map(([id, label]) => {
+      const st = this.pill(s.filter === id);
+      return { label, bg: st.bg, border: st.border, color: st.color, pick: () => this.setState({ filter: id, rIdx: 0, rAnim: false }) };
+    });
+
+    const calcTypes = CALC_TYPES.map(([id, sr, enl]) => {
+      const st = this.pill(s.calcType === id);
+      return { label: en ? enl : sr, bg: st.bg, border: st.border, color: st.color, pick: () => this.setState({ calcType: id }) };
+    });
+    const calcFinishes = CALC_FINISH.map(([id, sr, enl]) => {
+      const st = this.pill(s.calcFinish === id);
+      return { label: en ? enl : sr, bg: st.bg, border: st.border, color: st.color, pick: () => this.setState({ calcFinish: id }) };
+    });
+    const base = (CALC_TYPES.find((c) => c[0] === s.calcType) || CALC_TYPES[0])[3];
+    const mult = (CALC_FINISH.find((c) => c[0] === s.calcFinish) || CALC_FINISH[1])[3];
+    const per = base * mult;
+    const total = per * s.calcArea;
+
+    const tItems = TESTIMONIALS.concat(TESTIMONIALS_MORE).slice(0, 18).map((q, k) => ({ key: k, text: en ? q[1] : q[0], name: q[2], role: en ? q[4] : q[3] }));
+    const tPages = [];
+    const tPer = s.narrow ? 3 : 6;
+    for (let i = 0; i < tItems.length; i += tPer) tPages.push({ key: "p" + i, items: tItems.slice(i, i + tPer) });
+    const tLoop = tPages.concat(tPages.map((p, k) => ({ key: "d" + k, items: p.items })));
+
+    const stepDefs = [en ? "Project" : "Projekat", en ? "Details" : "Detalji", en ? "Contact" : "Kontakt"];
+    const steps = stepDefs.map((label, k) => {
+      const on = s.step >= k + 1;
+      return { label, bar: on ? A : "#3f424d", color: on ? "#d2cefd" : "rgba(233,233,237,0.4)" };
+    });
+
+    const formTypes = FORM_TYPES.map(([id, sr, enl]) => {
+      const st = this.pill(s.fType === id);
+      return { label: en ? enl : sr, bg: st.bg, border: st.border, color: st.color, pick: () => this.setState({ fType: id }) };
+    });
+    const formStages = FORM_STAGES.map(([id, sr, enl]) => {
+      const st = this.pill(s.fStage === id);
+      return { label: en ? enl : sr, bg: st.bg, border: st.border, color: st.color, pick: () => this.setState({ fStage: id }) };
+    });
+
+    const ftLabel = (FORM_TYPES.find((f) => f[0] === s.fType) || FORM_TYPES[0])[i + 1];
+    const fsLabel = (FORM_STAGES.find((f) => f[0] === s.fStage) || FORM_STAGES[0])[i + 1];
+    const summary = [ftLabel, fsLabel, s.fLocation, s.fArea ? s.fArea + " m²" : "", s.fStart].filter(Boolean).join(" · ");
+
+    const field = (key) => (e) => this.setState({ [key]: e.target.value });
+
+    return {
+      t, nav,
+      menuOpenStr: s.menuOpen ? "true" : "false",
+      burgerIcon: s.menuOpen ? "ph ph-x" : "ph ph-list",
+      toggleMenu: () => this.setState((st) => ({ menuOpen: !st.menuOpen })),
+      goHome: this.goPocetnaBtn, goKontakt: this.goSaradnja, goReference: this.goSection("reference"),
+      goUsluge: this.go("usluge"), goProces: this.go("proces"),
+      setSr: () => this.setLang("sr"), setEn: () => this.setLang("en"),
+      srBg: en ? "transparent" : "rgba(145,132,217,0.2)", srFg: en ? "rgba(233,233,237,0.55)" : "#d2cefd",
+      enBg: en ? "rgba(145,132,217,0.2)" : "transparent", enFg: en ? "#d2cefd" : "rgba(233,233,237,0.55)",
+
+      isHome: s.page === "pocetna", isONama: s.page === "o-nama", isUsluge: s.page === "usluge",
+      isProces: s.page === "proces", isTim: s.page === "tim",
+      isKarijera: s.page === "karijera", isKontakt: s.page === "kontakt",
+      showCalc: this.props.showPriceCalculator !== false,
+      lang: s.lang,
+      goPocetna: this.goPocetna,
+      footCity: en ? "21000 Novi Sad, Serbia" : "21000 Novi Sad, Srbija",
+      mapRef: this.mapRef,
+
+      stats: STATS.map(([value, sr, enl]) => ({ value, label: en ? enl : sr })),
+      services: SERVICES.map((sv) => {
+        const c = en ? sv.en : sv.sr;
+        return { icon: sv.icon, title: c[0], body: c[1], long: c[1], items: c[2].map((x) => ({ text: x })) };
+      }),
+      featured: projects.slice(0, 3),
+      projects, visibleProjects, filters,
+      rLoop,
+      rTrackW: (rLoop.length * 100) + "%",
+      rSlotW: (100 / rLoop.length) + "%",
+      rPad: rLoop.length > 1 ? "16px" : "0px",
+      rShift: "translateX(" + (-rIdx * 100 / rLoop.length) + "%)",
+      rTrans: s.rAnim ? "transform 760ms cubic-bezier(0.32, 0.08, 0.16, 1)" : "none",
+      rPrev: () => this.slideRef(-1),
+      rNext: () => this.slideRef(1),
+      process: PROCESS.map((p) => ({ num: p[0], title: en ? p[2] : p[1], body: en ? p[4] : p[3], long: en ? p[4] : p[3], time: en ? p[6] : p[5] })),
+      team: TEAM.map((m, k) => ({ name: m[0], role: en ? m[2] : m[1], body: en ? m[4] : m[3], img: U(TEAM_IMGS[k % TEAM_IMGS.length], 600, 800) })),
+      certs: CERTS.map((c) => ({ name: en ? (c[3] || c[0]) : c[0], body: en ? c[2] : c[1] })),
+      testimonials: TESTIMONIALS.map((q) => ({ text: en ? q[1] : q[0], name: q[2], role: en ? q[4] : q[3] })),
+      tLoop: tLoop,
+      tTrackW: (tLoop.length * 100) + "%",
+      tSlotW: (100 / tLoop.length) + "%",
+      tShift: "translateX(" + (-s.tIdx * 100 / tLoop.length) + "%)",
+      tTrans: s.tAnim ? "transform 760ms cubic-bezier(0.32, 0.08, 0.16, 1)" : "none",
+      tPrev: () => this.slide(-1),
+      tNext: () => this.slide(1),
+      tDots: tPages.map((_, k) => ({
+        bg: (s.tIdx % tPages.length) === k ? "#9184d9" : "#3f424d",
+        go: () => this.setState({ tIdx: k, tAnim: true })
+      })),
+      jobs: JOBS.map((j) => ({ title: en ? j[1] : j[0], meta: en ? j[3] : j[2] })),
+      jobPerks: PERKS.map((p) => ({ text: en ? p[1] : p[0] })),
+      bandPoints: BAND.map((b) => ({ title: en ? b[2] : b[0], body: en ? b[3] : b[1] })),
+      aboutParas: (en ? [
+        "Monolit gradnja was founded by two engineers who had had enough of watching deadlines slip. Twenty-eight years later the company employs 165 people and works by the same rule: whoever signs the quote is the one who goes out to the site.",
+        "As main contractor we build residential, commercial and industrial buildings, and for roofs and façades we prepare separate offers. All structural works are carried out by our own crews with our own fleet of 24 machines - which is why our schedules hold even when there is no labour on the market.",
+        "We work mostly in Vojvodina and Belgrade, equally for private investors, developers and industry. Two hundred and forty completed buildings and not a single dispute in court."
+      ] : [
+        "Monolit gradnju osnovala su dva inženjera kojima je dosadilo da gledaju kako se rokovi probijaju. Dvadeset osam godina kasnije firma ima 165 zaposlenih i radi po istom pravilu: ko potpiše ponudu, taj izlazi na teren.",
+        "Kao glavni izvođač gradimo stambene, poslovne i industrijske objekte, a za krovove i fasade imamo posebne ponude. Sve konstruktivne radove izvode naše ekipe sa sopstvenim voznim parkom od 24 mašine - zato nam dinamika drži i kada na tržištu nema radne snage.",
+        "Radimo pretežno u Vojvodini i Beogradu, podjednako za privatne investitore, developere i industriju. Dvesta četrdeset završenih objekata i nijedan spor pred sudom."
+      ]).map((text) => ({ text })),
+
+      calcTypes, calcFinishes,
+      calcArea: s.calcArea,
+      calcAreaLabel: s.calcArea.toLocaleString(en ? "en-US" : "de-DE") + " m²",
+      setArea: (e) => this.setState({ calcArea: Number(e.target.value), areaRaw: null }),
+      areaText: s.areaRaw !== null ? s.areaRaw : String(s.calcArea),
+      setAreaText: (e) => {
+        const raw = e.target.value.replace(/[^0-9]/g, "").slice(0, 5);
+        const n = Number(raw);
+        this.setState({ areaRaw: raw, calcArea: raw === "" ? 40 : Math.min(6000, Math.max(40, n)) });
+      },
+      commitArea: () => {
+        const n = this.state.areaRaw === null ? this.state.calcArea : Number(this.state.areaRaw || 0);
+        this.setState({ calcArea: Math.min(6000, Math.max(40, n || 40)), areaRaw: null });
+      },
+      calcRange: this.money(total * 0.9) + " – " + this.money(total * 1.12),
+      calcPerM2: "≈ " + Math.round(per) + " €/m² " + (en ? "turnkey" : "po ključu"),
+
+      steps, step1: s.step === 1 && !s.sent, step2: s.step === 2 && !s.sent, step3: s.step === 3 && !s.sent,
+      formSent: s.sent, formOpen: !s.sent,
+      formTypes, formStages, formSummary: summary,
+      fLocation: s.fLocation, fArea: s.fArea, fStart: s.fStart, fDesc: s.fDesc,
+      fName: s.fName, fPhone: s.fPhone, fMail: s.fMail,
+      setLocation: field("fLocation"), setFArea: field("fArea"), setStart: field("fStart"),
+      setDesc: field("fDesc"), setName: field("fName"), setPhone: field("fPhone"), setMail: field("fMail"),
+      backColor: s.step === 1 ? "rgba(233,233,237,0.3)" : "#e9e9ed",
+      nextLabel: s.step === 3 ? t.formSend : t.formNext,
+      prevStep: () => this.setState((st) => ({ step: Math.max(1, st.step - 1) })),
+      nextStep: () => this.setState((st) => (st.step === 3 ? { sent: true } : { step: st.step + 1 })),
+      resetForm: () => this.setState({ sent: false, step: 1, fLocation: "", fArea: "", fStart: "", fDesc: "", fName: "", fPhone: "", fMail: "" }),
+
+      contactRows: [
+        { icon: "ph ph-map-pin", label: en ? "Address" : "Adresa", value: "Kralja Aleksandra 12/2, Novi Sad (Pariski magazin)" },
+        { icon: "ph ph-phone", label: en ? "Phone" : "Telefon", value: "+381 21 482 0550" },
+        { icon: "ph ph-envelope-simple", label: "E-mail", value: "office@monolit-gradnja.rs" },
+        { icon: "ph ph-clock", label: en ? "Office hours" : "Radno vreme", value: en ? "Mon–Fri 07:00–16:00, Sat 08:00–13:00" : "Pon–pet 07–16 h, sub 08–13 h" }
+      ]
+    };
+  }
+}
+
+</script>
+</body>
+</html>

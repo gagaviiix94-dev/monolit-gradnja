@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+  <helmet>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&amp;display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" rel="stylesheet">
+    <script src="podaci.js"></script>
+    <script src="animacije.js"></script>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      body { margin: 0; background: #161826; color: #e9e9ed; }
+      a { color: #9184d9; text-underline-offset: 3px; }
+      a:hover { color: #b5abfc; }
+      @media (max-width: 860px) {
+        [style*="display: grid"] { grid-template-columns: 1fr !important; gap: 24px !important; }
+        [style*="repeat(3, 1fr)"], [style*="1.4fr 1fr 1fr 1fr"] { grid-template-columns: 1fr 1fr !important; gap: 24px 20px !important; }
+        [style*="max-width: 1240px"] { padding-left: 20px !important; padding-right: 20px !important; }
+        [style*="padding: 88px 32px 96px"] { padding-top: 52px !important; padding-bottom: 56px !important; }
+        [style*="padding: 72px 32px 96px"] { padding-top: 36px !important; padding-bottom: 56px !important; }
+        [style*="padding: 44px"] { padding: 26px !important; }
+        [style*="font-size: 48px"] { font-size: 29px !important; }
+        [style*="font-size: 44px"] { font-size: 30px !important; }
+        [style*="font-size: 36px"] { font-size: 25px !important; }
+        [style*="font-size: 32px"] { font-size: 23px !important; }
+        [style*="font-size: 24px"] { font-size: 20px !important; }
+        [style*="min-height: 520px"] { min-height: 280px !important; }
+        header { position: sticky !important; top: 0; }
+        [style*="min-height: 68px"] { padding: 10px 20px 6px !important; min-height: 0 !important; gap: 8px 14px !important; }
+        [data-burger] { display: inline-flex !important; order: 2; }
+        [data-hcta] { display: none !important; }
+        header nav[data-open="true"] [data-navcta] { display: block !important; }
+        header nav[data-open="false"] { display: none !important; }
+        header nav[data-open="true"] {
+          order: 3; width: 100%; margin-left: 0 !important; flex-direction: column !important;
+          align-items: stretch !important; justify-content: flex-start !important; gap: 0 !important;
+          border-top: 1px solid rgba(233,233,237,0.1); margin-top: 6px; padding-top: 4px;
+        }
+        header nav[data-open="true"] a { text-align: left !important; padding: 13px 4px !important; font-size: 15px !important; border-radius: 0 !important; border-bottom: 1px solid rgba(233,233,237,0.06) !important; }
+        [style*="min-height: 68px"] > div:last-child { margin-left: auto; }
+        [style*="max-width: 16ch"], [style*="max-width: 18ch"], [style*="max-width: 20ch"], [style*="max-width: 22ch"] { max-width: none !important; }
+        [data-refleadline] { white-space: normal !important; font-size: 15px !important; max-width: 56ch !important; }
+        [data-fitline] { white-space: normal !important; font-size: 28px !important; }
+      }
+    </style>
+  </helmet>
+  <sc-if value="{{ standalone }}" hint-placeholder-val="{{ true }}">
+    <header style="position: sticky; top: 0; z-index: 50; background: rgba(22,24,38,0.88); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(233,233,237,0.1); font-family: 'Inter Tight', system-ui, sans-serif; color: #e9e9ed;">
+      <div style="max-width: 1240px; margin: 0 auto; padding: 12px 32px; min-height: 68px; display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px;">
+        <a href="{{ homeHref }}" style="display: flex; align-items: baseline; gap: 8px; flex: none; text-decoration: none; color: #e9e9ed;">
+          <span style="font-weight: 600; font-size: 18px; letter-spacing: 0.14em;">MONOLIT</span>
+          <span style="font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(233,233,237,0.5);">gradnja</span>
+        </a>
+        <nav data-open="{{ menuOpenStr }}" style="display: flex; align-items: center; gap: 2px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; min-width: 0;">
+          <sc-for list="{{ nav }}" as="item" hint-placeholder-count="7">
+            <a href="{{ item.href }}" style="text-decoration: none; padding: 8px 9px; font-size: 13px; font-weight: 500; letter-spacing: 0.01em; border-radius: 6px; white-space: nowrap; color: {{ item.color }};" style-hover="background: rgba(145,132,217,0.12); color: #d2cefd;">{{ item.label }}</a>
+          </sc-for>
+          <a data-navcta="" href="{{ ctaHref }}" style="display: none; background: transparent; border: 1px solid #9184d9; color: #d2cefd; border-radius: 8px; padding: 12px; font-size: 14px; font-weight: 500; text-decoration: none; text-align: center; margin-top: 8px;">{{ navCta }}</a>
+        </nav>
+        <div style="display: flex; align-items: center; gap: 10px; flex: none;">
+          <button data-burger="" onClick="{{ toggleMenu }}" aria-label="Meni" style="display: none; align-items: center; justify-content: center; width: 38px; height: 38px; background: transparent; border: 1px solid #3f424d; border-radius: 8px; color: #e9e9ed; cursor: pointer; font-size: 20px;">
+            <i class="{{ burgerIcon }}"></i>
+          </button>
+          <div style="display: flex; border: 1px solid #3f424d; border-radius: 6px; overflow: hidden;">
+            <button onClick="{{ setSr }}" style="background: {{ srBg }}; color: {{ srFg }}; border: 0; cursor: pointer; padding: 5px 9px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em;">SR</button>
+            <button onClick="{{ setEn }}" style="background: {{ enBg }}; color: {{ enFg }}; border: 0; cursor: pointer; padding: 5px 9px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em;">EN</button>
+          </div>
+          <a data-hcta="" href="{{ ctaHref }}" style="background: transparent; border: 1px solid #9184d9; color: #d2cefd; border-radius: 8px; padding: 9px 16px; font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap;" style-hover="background: rgba(145,132,217,0.14);">{{ navCta }}</a>
+        </div>
+      </div>
+    </header>
+  </sc-if>
+  <section id="proces" data-reveal="" style="max-width: 1240px; margin: 0 auto; padding: 88px 32px 96px; font-family: 'Inter Tight', system-ui, sans-serif; color: #e9e9ed;">
+    <h2 data-fitline="" style="font-size: min(36px, 6.6vw); font-weight: 500; letter-spacing: -0.02em; margin: 0 0 40px; white-space: nowrap;">{{ t.procPageTitle }}</h2>
+    <sc-for list="{{ process }}" as="pr" hint-placeholder-count="5">
+      <div style="display: grid; grid-template-columns: 120px 1fr 320px; gap: 40px; padding: 40px 0; border-top: 1px solid rgba(233,233,237,0.1); align-items: start;">
+        <div style="font-size: 44px; font-weight: 500; color: #423a6a; letter-spacing: -0.03em; line-height: 1;">{{ pr.num }}</div>
+        <div>
+          <h3 style="font-size: 24px; font-weight: 500; margin: 0 0 8px;">{{ pr.title }}</h3>
+          <p style="margin: 0; color: rgba(233,233,237,0.62); font-size: 15px; line-height: 1.65; max-width: 56ch;">{{ pr.long }}</p>
+        </div>
+        <div style="font-size: 13px; color: rgba(233,233,237,0.5); border-left: 1px solid rgba(233,233,237,0.12); padding-left: 20px;">
+          <div style="text-transform: uppercase; letter-spacing: 0.1em; font-size: 10px; color: #9184d9; margin-bottom: 6px;">{{ t.procTime }}</div>
+          {{ pr.time }}
+        </div>
+      </div>
+    </sc-for>
+  </section>
+
+
+  <section style="max-width: 1240px; margin: 0 auto; padding: 88px 32px 96px; font-family: 'Inter Tight', system-ui, sans-serif; color: #e9e9ed;">
+    <div style="background: #232532; box-shadow: 0 0 0 1px #3f424d; border-radius: 8px; padding: 44px; display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center;">
+      <div>
+        <h2 style="font-size: 32px; font-weight: 500; letter-spacing: -0.02em; margin: 0 0 10px; max-width: 22ch; text-wrap: pretty;">{{ t.ctaTitle }}</h2>
+        <p style="margin: 0; color: rgba(233,233,237,0.58); max-width: 50ch;">{{ t.ctaLead }}</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <a href="{{ ctaHref }}" style="background: transparent; border: 1px solid #9184d9; color: #d2cefd; border-radius: 8px; padding: 13px 26px; font-size: 14px; font-weight: 500; text-decoration: none; text-align: center; white-space: nowrap;" style-hover="background: rgba(145,132,217,0.14);">{{ t.ctaBtn }}</a>
+        <a href="tel:+38121482055" style="text-align: center; font-size: 14px; color: rgba(233,233,237,0.6); text-decoration: none;">+381 21 482 0550</a>
+      </div>
+    </div>
+  </section>
+
+  <sc-if value="{{ standalone }}" hint-placeholder-val="{{ true }}">
+    <footer style="border-top: 1px solid rgba(233,233,237,0.1); margin-top: 0; font-family: 'Inter Tight', system-ui, sans-serif; color: #e9e9ed;">
+      <div style="max-width: 1240px; margin: 0 auto; padding: 48px 32px 40px; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px;">
+        <div>
+          <a href="{{ homeHref }}" style="display: inline-flex; align-items: baseline; gap: 8px; margin-bottom: 14px; text-decoration: none; color: #e9e9ed;">
+            <span style="font-weight: 600; font-size: 17px; letter-spacing: 0.14em;">MONOLIT</span>
+            <span style="font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(233,233,237,0.5);">gradnja</span>
+          </a>
+          <p style="font-size: 13px; color: rgba(233,233,237,0.5); max-width: 34ch; line-height: 1.6; margin: 0;">{{ t.footBlurb }}</p>
+        </div>
+        <div>
+          <div style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(233,233,237,0.4); margin-bottom: 14px;">{{ t.footNav }}</div>
+          <div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start;">
+            <sc-for list="{{ nav }}" as="item" hint-placeholder-count="7">
+              <a href="{{ item.href }}" style="text-decoration: none; color: rgba(233,233,237,0.62); font-size: 13px;" style-hover="color: #d2cefd;">{{ item.label }}</a>
+            </sc-for>
+          </div>
+        </div>
+        <div>
+          <div style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(233,233,237,0.4); margin-bottom: 14px;">{{ t.footContact }}</div>
+          <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: rgba(233,233,237,0.62);">
+            <span>Kralja Aleksandra 12/2</span>
+            <span>{{ footCity }}</span>
+            <a href="tel:+38121482055" style="color: rgba(233,233,237,0.62); text-decoration: none;">+381 21 482 0550</a>
+            <a href="mailto:office@monolit-gradnja.rs" style="color: #9184d9; text-decoration: none;">office@monolit-gradnja.rs</a>
+          </div>
+        </div>
+        <div>
+          <div style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(233,233,237,0.4); margin-bottom: 14px;">{{ t.footLegal }}</div>
+          <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: rgba(233,233,237,0.62);">
+            <span>PIB 104882301</span>
+            <span>MB 20315744</span>
+            <span>{{ t.footLicense }}</span>
+          </div>
+        </div>
+      </div>
+      <div style="max-width: 1240px; margin: 0 auto; padding: 0 32px 36px; font-size: 12px; color: rgba(233,233,237,0.35);">© 2026 Monolit Gradnja d.o.o. {{ t.footRights }}</div>
+    </footer>
+  </sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;t&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;Record&lt;string,string&gt;&quot;},&quot;process&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;any[]&quot;}}">
+const PAGES = [
+  ["index.html", "Početna", "Home", "pocetna"],
+  ["o-nama.html", "O nama", "About", "o-nama"],
+  ["usluge.html", "Usluge", "Services", "usluge"],
+  ["proces.html", "Proces", "Process", "proces"],
+  ["tim.html", "Tim", "Team", "tim"],
+  ["karijera.html", "Karijera", "Careers", "karijera"],
+  ["index.html#kontakt", "Kontakt", "Contact", "kontakt"]
+];
+const ACTIVE = "proces";
+
+const LANG_KEY = "mg-lang";
+function readLang() {
+  try {
+    const q = new URLSearchParams(location.search).get("lang");
+    if (q === "en" || q === "sr") { sessionStorage.setItem(LANG_KEY, q); return q; }
+    const s = sessionStorage.getItem(LANG_KEY);
+    if (s === "en" || s === "sr") return s;
+  } catch (err) {}
+  return "sr";
+}
+function withLang(href, en) {
+  if (!en) return href;
+  const [base, hash] = href.split("#");
+  return base + (base.indexOf("?") > -1 ? "&" : "?") + "lang=en" + (hash ? "#" + hash : "");
+}
+
+class Component extends DCLogic {
+  state = { lang: null, menuOpen: false };
+
+  componentDidMount() {
+    if (!this.props.t) this.setState({ lang: readLang() });
+    if (!window.MG) { this._h = () => this.forceUpdate(); window.addEventListener("mg-data", this._h); }
+  }
+  componentWillUnmount() { if (this._h) window.removeEventListener("mg-data", this._h); }
+  renderVals() {
+    const MG = window.MG || {};
+    const lang = this.props.lang || this.state.lang || "sr";
+    const en = lang === "en";
+    const pick = (l) => () => { try { sessionStorage.setItem(LANG_KEY, l); } catch (err) {} this.setState({ lang: l, menuOpen: false }); };
+    return {
+      standalone: !this.props.t, lang,
+      footCity: en ? "21000 Novi Sad, Serbia" : "21000 Novi Sad, Srbija",
+      menuOpenStr: this.state.menuOpen ? "true" : "false",
+      burgerIcon: this.state.menuOpen ? "ph ph-x" : "ph ph-list",
+      toggleMenu: () => this.setState((st) => ({ menuOpen: !st.menuOpen })),
+      setSr: pick("sr"), setEn: pick("en"),
+      srBg: en ? "transparent" : "rgba(145,132,217,0.2)", srFg: en ? "rgba(233,233,237,0.55)" : "#d2cefd",
+      enBg: en ? "rgba(145,132,217,0.2)" : "transparent", enFg: en ? "#d2cefd" : "rgba(233,233,237,0.55)",
+      homeHref: withLang("index.html", en),
+      ctaHref: withLang("index.html#saradnja", en),
+      navCta: en ? "Request a quote" : "Zatražite ponudu",
+      nav: PAGES.map(([href, sr, enl, id]) => ({ href: withLang(href, en), label: en ? enl : sr, color: id === ACTIVE ? "#e9e9ed" : "rgba(233,233,237,0.6)" })),
+      t: this.props.t || (MG.COPY ? MG.COPY[en ? "en" : "sr"] : {}),
+      process: this.props.process || (MG.PROCESS || []).map((p) => ({
+        num: p[0], title: en ? p[2] : p[1], body: en ? p[4] : p[3], long: en ? p[4] : p[3], time: en ? p[6] : p[5]
+      }))
+    };
+  }
+}</script>
+</body>
+</html>
